@@ -1,0 +1,12 @@
+# OS / Office temp files
+Thumbs.db
+.DS_Store
+~$*
+*.tmp
+
+# Python / IDE (for later development)
+__pycache__/
+*.pyc
+.venv/
+.idea/
+.vscode/
