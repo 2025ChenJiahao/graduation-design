@@ -1,7 +1,7 @@
 import { lazy, memo, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Activity, ArrowUpRight, Boxes, Check, CircleAlert, CircleCheck, CircuitBoard, Clock3, FileCheck2, FolderOpen, ListChecks, LogIn, LogOut, Search, ShieldCheck, Stethoscope, UserPlus, Users, Workflow } from 'lucide-react'
 import { api, date, message, type User } from './api'
-import { Confirm, Modal, Refresh, Switcher } from './Controls'
+import { Confirm, Modal, Refresh, useActiveNav } from './Controls'
 
 type Stats = { cases:number; running:number; failed:number }
 type Model = { name:string; active:boolean }
@@ -126,8 +126,9 @@ function Models({models,busy,change}:{models:Model[];busy:boolean;change:(name:s
 function Audit({logs}:{logs:Log[]}){
   const [q,setQuery]=useState('')
   const [actor,filter]=useState('')
+  const [eventType,setType]=useState('')
   const [page,goto]=useState(0)
-  const items=logs.filter(log=>(!actor || log.username===actor) &&
+  const items=logs.filter(log=>(!eventType||log.action===eventType)&&(!actor || log.username===actor) &&
     [log.username,log.action,log.detail,actionTitles[log.action]].join(' ').toLowerCase().includes(q.trim().toLowerCase()))
   const pages=Math.max(1,Math.ceil(items.length/12))
   const current=Math.min(page,pages-1)
@@ -138,7 +139,10 @@ function Audit({logs}:{logs:Log[]}){
         <option value="">全部账号</option>
         {[...new Set(logs.map(log=>log.username))].map(name=><option key={name}>{name}</option>)}
       </select>
-      <small><Clock3/>最近 500 条以内</small>
+      <select aria-label="筛选事件类型" value={eventType} onChange={e=>{setType(e.target.value);goto(0)}}>
+        <option value="">全部操作</option>{[...new Set(logs.map(log=>log.action))].map(action=><option key={action} value={action}>{actionTitles[action]||action}</option>)}
+      </select>
+      <small><Clock3/>{items.length} / {logs.length}</small>
     </div>
     <table className="audit">
       <thead><tr><th>时间</th><th>账号</th><th>操作</th><th>记录</th></tr></thead>
@@ -160,6 +164,7 @@ export default function Admin({user,studio}:{user:User;studio:()=>void}) {
   const [models,setModels]=useState<Model[]>([])
   const [logs,setLogs]=useState<Log[]>([])
   const [tab,select]=useState(0)
+  const nav=useActiveNav(tab)
   const [busy,wait]=useState(false)
   const [time,synced]=useState('')
   const [error,warn]=useState('')
@@ -196,6 +201,11 @@ export default function Admin({user,studio}:{user:User;studio:()=>void}) {
     void refresh()
     return ()=>window.clearTimeout(timer.current)
   },[])
+  useEffect(()=>{
+    if(tab!==3||busy||error)return
+    const timer=window.setInterval(()=>{if(!document.hidden)void refresh()},15000)
+    return ()=>window.clearInterval(timer)
+  },[tab,busy,error])
   function create(event:FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const body=Object.fromEntries(new FormData(event.currentTarget))
@@ -212,15 +222,17 @@ export default function Admin({user,studio}:{user:User;studio:()=>void}) {
   const person=operation?.kind==='user'?operation.person:null
   const feedback=error && <div role="alert" className="error">{error}</div>
   return <main className="admin">
+    <nav ref={nav} className="adminRail rail moduleNav" aria-label="管理模块"><small>系统管理</small>{[0,1,3,2].map(i=>{const {title,icon:Icon}=tabs[i];return <button key={i} aria-current={i===tab?'page':undefined} onClick={()=>select(i)}><Icon/>{title}</button>})}</nav>
+    <div className="operations"><div className="crumb">系统管理　 /　 <strong>{tabs[tab].title}</strong></div>
     <Overview {...{stats,enabled:users.filter(person=>person.active).length,time,refresh:()=>refresh(),busy,studio}}/>
-    <Switcher label="管理模块" choices={tabs} selected={tab} select={select}/>
+    <div className="adminLedger"><h2>{tabs[tab].title}</h2><small>{!stats?(error?'同步失败':'正在同步…'):[users.filter(u=>u.active).length+' / '+users.length+' 个账号已启用',models.find(m=>m.active)?.name||'仅处理影像',logs.length+' 条近期记录',stats.running+' 个进行中 · '+stats.failed+' 个失败'][tab]}</small></div>
     {!adding && !operation && feedback}
     <div className={'controlGrid'+(tab>=2?' wide':'')}>
       <section className="surface adminPanel" key={tab} aria-label={tabs[tab].title}>
         {tab===0 && <Accounts users={users} me={user.id} busy={busy} add={()=>show(true)} change={person=>ask({kind:'user',person})}/>}
         {tab===1 && <Models models={models} busy={busy} change={name=>ask({kind:'model',name})}/>}
         {tab===2 && <Audit logs={logs}/>}
-        {tab===3 && <section className='monitor'><h2>分析任务监控</h2><p>由后端统计接口提供的真实工作状态，不显示未经采集的 CPU 或 GPU 指标。</p><div className='monitorGrid'><div>当前处理任务<b>{stats?.running??'—'}</b></div><div>处理失败<b>{stats?.failed??'—'}</b></div><div>已配置模型<b>{models.filter(m=>m.active).length}</b></div></div><h3>近期任务事件</h3><Audit logs={logs.filter(entry=>entry.action.startsWith('analysis.'))}/></section>}
+        {tab===3 && <section className='monitor'><h2>分析任务监控</h2><p>当前页面每 15 秒同步一次。色块表示最近 50 条以内的分析事件，按时间从新到旧排列。</p><div className='monitorGrid'><div>当前处理任务<b>{stats?.running??'—'}</b></div><div>处理失败<b>{stats?.failed??'—'}</b></div><div>已记录完成事件<b>{stats?logs.filter(x=>x.action==='analysis.done').length:'—'}</b></div></div><div className="eventTrack" aria-label="近期分析事件">{logs.filter(x=>x.action.startsWith('analysis.')).slice(0,50).map((x,i)=><i key={i} className={x.action.split('.')[1]} title={date(x.created_at)+' '+(actionTitles[x.action]||x.action)}/>)}</div><h3>近期任务事件</h3><Audit logs={logs.filter(entry=>entry.action.startsWith('analysis.'))}/></section>}
       </section>
       {tab<2 && <ActivityFeed logs={logs} open={()=>select(2)}/>}
     </div>
@@ -242,6 +254,6 @@ export default function Admin({user,studio}:{user:User;studio:()=>void}) {
         operation.kind==='model' && <>新任务将使用「{operation.name||'仅处理影像'}」。已有报告与正在处理的任务不受影响。</>}
       {feedback}
     </Confirm>}
-  </main>
+  </div></main>
 }
 

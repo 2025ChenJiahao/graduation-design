@@ -1,19 +1,16 @@
-.login { padding: 36rpx 42rpx 72rpx; background: radial-gradient(ellipse at 80% 22%, #15465a, transparent 52%), #07121b; min-height: 100vh; color:#e0f1f5 }
-.hero { position: relative; padding: 20rpx 0 84rpx 8rpx; }
-.hero .brand { color: #e5f5f8 }
-.art { position: absolute; top: 0; right: -32rpx; width: 378rpx; height: 378rpx; }
-.login .fine, .login .footer { color:#9bb4be }
-.login .form { background:rgba(16,35,47,.91); border:2rpx solid #294451; }
-.login label { color:#b8d1dc }
-.login input,.login .field { background:#091925; color:#def7f5; border-color:#324c5d }
-.login .field button { color:#91ecd9 }
-.login .primary { background:linear-gradient(110deg,#8df0d5,#55dbd1);color:#072828 }
-.intro { position: relative; margin-top: 82rpx; }
-.intro .h1 { font-size: 60rpx; line-height: 1.23; }
-.form { padding: 40rpx 36rpx; border-radius: 32rpx; box-shadow: 0 18rpx 60rpx rgba(14,84,79,.07); }
+.login { padding: 0 0 40rpx; background: #f8f7f2; min-height: 100vh; }
+.hero { position: relative; padding: 36rpx 44rpx 60rpx; background: radial-gradient(ellipse at 78% 50%, #456554, #102923 78%); color: #fbfaf2; overflow: hidden; }
+.hero .brand { color:#e8eee4; }
+.art { position:absolute; width:414rpx; height:414rpx; top:14rpx; right:-23rpx; }
+.eyebrow { color:#ccdcca; font-size:20rpx; letter-spacing:3rpx; margin-bottom:12rpx; }
+.intro { position:relative; margin-top:90rpx; }
+.intro .h1 { font-size:55rpx; line-height:1.22; }
+.login .form { margin: 28rpx 32rpx 0; padding: 36rpx 32rpx; border-radius: 12rpx; }
 label { display: block; font-size: 26rpx; color: #3f5b65; margin: 34rpx 0 12rpx; }
-input, .field { height: 96rpx; padding: 0 22rpx; background: #f5f9fb; border: 2rpx solid #dce8eb; border-radius: 15rpx; font-size: 30rpx; }
+input, .field { height: 96rpx; padding: 0 22rpx; background: #fafaf7; border: 2rpx solid #dce8eb; border-radius: 15rpx; font-size: 30rpx; }
 .field { padding-right: 0; }
 .field input { height: 86rpx; padding: 0; border: none; }
 .field button { padding: 22rpx; font-size: 25rpx; }
-.primary, .primary[disabled] { margin-top: 48rpx; line-height: 98rpx; background: #006b60; color: white; font-size: 31rpx; letter-spacing: 2rpx; }
+.primary, .primary[disabled] { margin-top: 48rpx; line-height: 98rpx; background: #245641; color: white; font-size: 31rpx; letter-spacing: 2rpx; }
+.offline { margin: 26rpx 32rpx 0; padding: 22rpx 26rpx; color: #1c4838; background: #e1ebdf; border-radius: 12rpx; }
+.offline .fine { color: #365849; font-weight: 400; }

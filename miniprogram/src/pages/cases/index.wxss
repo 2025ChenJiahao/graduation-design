@@ -6,12 +6,14 @@
 .clear { font-size: 42rpx; padding: 10rpx 26rpx; color: #5c737d; }
 .lens { position: relative; width: 28rpx; height: 28rpx; border: 3rpx solid #627c86; border-radius: 50%; margin: 0 25rpx 4rpx 0; }
 .lens::after { content: ""; position: absolute; width: 13rpx; height: 3rpx; background: #627c86; right: -10rpx; bottom: -5rpx; transform: rotate(45deg); }
-.filters { margin: 24rpx -6rpx; }
-.filter { font-size: 25rpx; min-width: 88rpx; border-radius: 16rpx; color: #506972; padding: 19rpx 12rpx; }
-.active { background: #006b60; color: white; }
+.filters { flex-wrap:wrap; gap:6rpx; margin: 24rpx -6rpx; }
+.filter { flex:1; font-size: 25rpx; min-width: 88rpx; border-radius: 16rpx; color: #506972; padding: 19rpx 12rpx; }
+.active { background: #245641; color: white; }
 .count { margin: 30rpx 4rpx 4rpx; }
 .card { margin-top: 18rpx; padding-bottom: 22rpx; }
 .badge { margin-left: 18rpx; }
 .identity { margin-top: 14rpx; }
 .demo { margin-right: 16rpx; }
 .bottom { margin-top: 26rpx; padding-top: 20rpx; border-top: 1rpx solid #e7eff2; }
+.card { border-left: 6rpx solid #3e6a57; }
+.search { border-radius: 10rpx; border-color: #ccd7cf; }

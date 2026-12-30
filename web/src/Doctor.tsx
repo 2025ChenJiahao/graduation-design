@@ -121,7 +121,7 @@ function Workspace({ item, update, collapsed, toggle, initialReport=false }: {it
   return <div className="workspace">
     <div className="studyHead" ref={info}>
       <button className="iconBtn fold" title={collapsed?'展开病例库':'收起病例库'} onClick={toggle}>{collapsed?<PanelLeftOpen/>:<PanelLeftClose/>}</button>
-      <div className="studyName">
+      <div className="studyName"><small className="readerCrumb">影像阅片　 /　 当前病例</small>
         <div className="row"><h2 title={item.name} className="truncate">{item.name}</h2>{item.demo&&<em>合成演示</em>}</div>
         <small>CTA <i/>{date(item.created_at)} <i/>{item.id.slice(0,8)}</small>
       </div>
@@ -205,8 +205,9 @@ export default function Doctor({studio}:{studio:()=>void}) {
   },[polling])
   const results = list.filter(item=>(item.name+' '+item.id).toLowerCase().includes(search.trim().toLowerCase())
     && (!status || (status===1 ? item.status!=='done' : item.status==='done')))
-  return <><ModuleNav page={page} change={p=>{setInitialReport(false);change(p)}}/>
-    {page !== 'reader' ? <DoctorHub key={page} page={page} list={list} loading={loading} refresh={()=>{wait(true);void load()}} open={(id,report=false)=>{select(id);setInitialReport(report);change('reader')}} create={()=>show(true)} change={change} studio={studio} report={item=><Reports key={item.id} item={item} update={update}/>}/> : <main className={'doctor'+(collapsed?' folded':'')}>
+  return <div className={page==='reader'?'readerShell':'hubShell'}><ModuleNav page={page} change={p=>{setInitialReport(false);change(p)}}/>
+    {page !== 'reader'&&error&&<div className="hubAlert error" role="alert">{error}</div>}
+    {page !== 'reader' ? <DoctorHub key={page} page={page} list={list} loading={loading} refresh={()=>{wait(true);void load()}} open={(id,report=false)=>{select(id);filter('');byStatus(0);setInitialReport(report);change('reader')}} create={()=>show(true)} change={change} studio={studio} report={item=><Reports key={item.id} item={item} update={update}/>}/> : <main className={'doctor'+(collapsed?' folded':'')}>
     <nav className="caseNav" aria-label="病例库">
       <div className="navTitle row"><h3 className="row grow"><FolderOpen/>病例库<span className="count">{list.length}</span></h3>
         <Refresh label="刷新病例" busy={loading} onClick={()=>{wait(true);void load()}}/>
@@ -230,7 +231,7 @@ export default function Doctor({studio}:{studio:()=>void}) {
       <div className="empty"><FolderOpen size={40}/>{loading?'载入病例中…':'请导入脱敏影像或创建演示病例'}</div>}
   </main>}
     {modal && <ImportCase onClose={()=>show(false)} created={item=>{update(item);select(item.id);filter('');byStatus(0);change('reader')}}/>}
-  </>
+  </div>
 }
 
 

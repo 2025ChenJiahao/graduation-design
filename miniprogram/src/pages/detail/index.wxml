@@ -109,7 +109,7 @@
             <text wx:if="{{row.reportCount > 1}}">切换</text><view class="arrow"></view>
           </view>
         </picker>
-        <view wx:if="{{!row.evaluated}}" class="notice">本病例未进行模型评估。报告内容来自工作站保存的版本。</view>
+        <view wx:if="{{!row.evaluated}}" class="notice">{{row.offline ? '离线教学示例 · 仅展示阅读与版本切换，不含患者资料。' : '本病例未进行模型评估。报告内容来自工作站保存的版本。'}}</view>
         <view class="content wrap">{{report.content}}</view>
       </view>
     </view>

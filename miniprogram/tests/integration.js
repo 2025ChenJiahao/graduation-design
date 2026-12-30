@@ -24,6 +24,37 @@ global.wx = {
 }
 
 async function test() {
+  wx.getDeviceInfo = () => ({ platform:'ios' })
+  const network = wx.request
+  let requests = 0
+  wx.request = () => { requests++; throw Error('offline test reached the network') }
+  api.startTeaching()
+  const [sample] = await api.cases()
+  assert.equal((await api.me()).role, 'demo')
+  assert.equal(view.summary(sample).offline, true)
+  const local = await api.detail(sample.id)
+  const layers = view.layers(local.meta)
+  assert.deepEqual(layers.marked, [6])
+  assert.equal(layers.depth, 13)
+  assert.deepEqual(view.versions(local).map(v => v.version), [2,1])
+  for (let i=0; i<layers.depth; i++) {
+    const file = await api.slice(sample.id, i)
+    const png = require('node:fs').readFileSync(require('node:path').join(__dirname,'../src',file))
+    assert.equal(png.readUInt32BE(16),local.meta.width)
+    assert.equal(png.readUInt32BE(20),local.meta.height)
+  }
+  await assert.rejects(api.detail('unknown'), {code:404})
+  await assert.rejects(api.slice(sample.id,13), {code:404})
+  await api.logout()
+  assert.equal(api.user(), null)
+  assert.equal(requests, 0)
+  wx.request = network
+  console.log('PASS offline: 13 synthetic PNGs, teaching marker, 2 sample versions, zero requests')
+  await assert.rejects(api.login('reader','unused'), /HTTPS/)
+  assert.equal(auth, undefined)
+  wx.getDeviceInfo = () => ({ platform:'devtools' })
+  await assert.rejects(api.login('tester', process.env.ARTERYLAB_ADMIN_PASSWORD), /管理员/)
+  assert.equal(api.user(), null)
   await api.login('reader', process.env.ARTERYLAB_DOCTOR_PASSWORD)
   assert.equal((await api.me()).role, 'doctor')
   const rows = await api.cases()

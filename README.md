@@ -2,18 +2,22 @@
 
 冠状动脉 CTA 研究与复核工作站。本仓库包括 React 医生工作站、管理后台、FastAPI 后端、DICOM/NIfTI 影像处理、YOLO 研究实验、微信小程序和 Blender 三维教学模型。
 
-**版本** V0.2 工程验证版，仅供科研教学。斑块检测尚无真实标注独立测试，不能用于临床诊断。公开 ImageCAS 开发样本参与过参数调整。合成训练只验证流程可运行。
+**版本** V0.3 本地工程验证版，仅供科研教学。斑块检测尚无真实标注独立测试，不能用于临床诊断。公开 ImageCAS 开发样本参与过参数调整。合成训练只验证流程可运行。
 
-[V0.2 发布记录](release/V0.2.md) · [医生工作站截图](release/v0.2-screenshots/doctor.png) · [管理后台截图](release/v0.2-screenshots/overview.png) · [YOLO 实验说明](research/README.md) · [论文阶段稿](paper/main.pdf) · [演示脚本](paper/答辩演示.md)
+[V0.3 验收记录](release/V0.3.md) · [设计拆解与规格](docs/design-v0.3.md) · [离线改版对照](release/V0.3-compare.html) · [实机录屏](release/v0.3-exhibit/exhibit.webm) · [医生工作站截图](release/v0.3-screenshots/doctor.png) · [管理后台截图](release/v0.3-screenshots/admin.png) · [YOLO 实验说明](research/README.md) · [论文阶段稿](paper/main.pdf) · [演示脚本](paper/答辩演示.md)
 
-![医生工作站](release/v0.2-screenshots/doctor.png)
+![医生工作站](release/v0.3-screenshots/doctor.png)
 
-## 克隆指定版本
+## 获取和体验
 
-    git clone --branch version_1.0 https://github.com/2025ChenJiahao/graduation-design.git
+本机已有完整 V0.3 工作目录时直接执行下方快速启动。双击 [V0.3-compare.html](release/V0.3-compare.html) 可离线查看 14 组前后截图、四种屏幕宽度与教学及病例模型操作录像。保持 release 下各子目录相对位置不变。
+
+以下命令获取 **V0.3** 发布快照。原有 version_1.0 分支及标签保留不变，可继续复现旧版。
+
+    git clone --branch v0.3 https://github.com/2025ChenJiahao/graduation-design.git
     cd graduation-design
 
-要获取分支默认版本，可省略 --branch version_1.0。
+要获取 main 最新版，可省略 --branch v0.3；要复现旧版，可指定 --branch version_1.0。
 
 ## Windows 快速启动
 
@@ -53,14 +57,28 @@ macOS/Linux 使用 python3.12 -m venv .venv、.venv/bin/python -m pip install -r
 
 ## 演示路线
 
-1. 医生演示自动创建的合成 CTA 病例，点示例标记跳至第 81 层。
-2. 查看轴位切片、分割叠加、带标记切片刻度和三维预览。
+1. 首页向下滚动或点「近看冠脉」。用「医生演示」进入工作总览，打开合成 CTA 病例，点示例标记跳至第 81 层。
+2. 查看轴位切片、分割叠加、带标记切片刻度和三维预览。点击「窄窗」再调节 WW / WL，点「默认」恢复。这里只对已裁剪到 −200 至 700 的 8 位 PNG 近似调窗，不能恢复原始 HU。
 3. 在三维视图显示中心线，再打开冠脉拉直视图。
 4. 保存复核报告，查看报告历史，使用浏览器打印为 PDF。
-5. 打开病例档案、分析任务、报告中心和解剖图谱。
+5. 在病例档案检索、分析任务按状态过滤、报告中心查找病例。进入解剖图谱，滚动或点 01–03 切换观察点。点「自由拆解」或「交互查看」，勾选显隐，点名称聚焦，按方向键旋转。切层模型可调整 1–9 层。
 6. 退出并登录管理员演示，查看真实系统统计、账户权限、任务监控、模型设置和审计日志。
 
 顶栏「心脏示意」为独立的 Blender 教学模型。病例重建来源于当前病例的影像处理网格。
+
+### 独立验证病例三维重建
+
+用医生账号点「导入影像」，选择获授权且已脱敏的完整 NIfTI 或同一序列的多张 DICOM，填写研究编号并确认导入。点击「开始分析」，完成后进入「三维重建」→「Blender 重建模型」。首次由本机 Blender 转换该次分析生成的 mesh.json，之后可旋转、缩放或下载 GLB。没有可用网格时检查影像与处理结果，不会显示教学模型。单张普通图片不能精确复原个体解剖。
+
+### 编辑教学模型
+
+四个独立场景见 [art](art/)，文件名以 exhibit- 开头。网页直接读取 [已导出的模型和预览](web/public/exhibit/)，无需预装 Blender 就能操作图谱。若需重新生成，用本机 Blender 5.3 在根目录执行以下命令。重新生成将改写对应的新版场景和导出资产，请先另存手工修改。
+
+    & 'E:\Program Files\Blender Foundation\Blender 5.3\blender.exe' --background --factory-startup --python-exit-code 1 --python art/exhibit.py
+    Copy-Item web/public/exhibit/heart.webp miniprogram/src/assets/specimen.webp
+    npm.cmd --prefix web run build
+
+路径按实际安装位置替换。仅重建一项可在 Blender 命令最后加 `-- plaque` 等参数。脚本继承 art/heart-editorial.blend，V0.2 原始资产仍保留。
 
 ## 项目目录
 
@@ -122,7 +140,14 @@ SQLite 默认数据库在 .runtime/arterylab.db，影像和分析结果在 .runt
 
 微信开发者工具导入 miniprogram/。当前 AppID 是 touristappid，配置供开发演示。开发者工具本机 API 地址是 http://127.0.0.1:8765/api。真机中的 127.0.0.1 是手机自身。
 
-真机接入需自己的 AppID、HTTPS 服务和微信后台配置的合法域名，再编辑 miniprogram/src/config.js 中的 baseUrl。目前已经通过离线编译和本地接口模拟联调，真实微信模拟器与手机尚未验收。
+本机真实 AppID 的独立预览副本已编译，并曾成功生成微信官方临时真机预览二维码。公开仓库保留游客配置，不提交真实 AppID、AppSecret、登录状态或预览二维码。使用有相应开发权限的账号登录开发者工具，在 PowerShell 中执行：
+
+    $env:WECHAT_APP_ID = 'wx替换为自己的AppID'
+    node miniprogram/prepare-preview.cjs
+
+将 `.runtime/wechat-v03` 导入微信开发者工具。登录页的「离线教学」可在没有 HTTPS 服务及合法域名时浏览 13 张合成切片、预设标记及两版教学报告，无需登录且不发出网络请求。若要在真机使用医生登录和实际病例，仍需已授权的 HTTPS 测试 API 和 request 合法域名；将 miniprogram/src/config.js 中 baseUrl 改为该服务地址（保留 /api），再构建预览副本。真机不使用电脑回环地址。小程序面向医生，管理员请使用 Web 后台。
+
+确认编译成功后，点击微信开发者工具右上角「预览」，让具备相应权限的微信用户扫描工具实时生成的二维码，按工具显示的有效期扫码，先体验离线教学切片和报告；连接获授权的 HTTPS 服务后再测试医生登录及真实接口。不要将临床数据、访问令牌或数据库放入预览包。当前没有开放公网访问。
 
 ## 自动复验
 
@@ -145,10 +170,21 @@ XeLaTeX 编译论文阶段稿：
     xelatex -halt-on-error -interaction=nonstopmode main.tex
     cd ..
 
+### V0.3 额外复验
+
+以下命令在项目根目录执行。先运行 verify.cmd 保证构建完成。两个脚本自动启动隔离库和 Edge，结果保存到终端打印的 .runtime 子目录。录屏测试需要 Blender 和 Playwright 的 FFmpeg。
+
+    node web/tests/layout.mjs
+    $env:PLAYWRIGHT_SKIP_BROWSER_GC='1'
+    node web/node_modules/playwright/cli.js install ffmpeg
+    node web/tests/exhibit.mjs
+
 ## 发布记录
+
+- [V0.3 发布和复验结果](release/V0.3.md)
 
 - [V0.2 发布和复验结果](release/V0.2.md)
 - [V0.1 初版验收](release/V0.1.md)
-- [医生工作站](release/v0.2-screenshots/doctor.png)
-- [管理员概览](release/v0.2-screenshots/overview.png)
+- [医生工作站](release/v0.3-screenshots/doctor.png)
+- [管理员概览](release/v0.3-screenshots/admin.png)
 - [五分钟答辩演示](paper/答辩演示.md)

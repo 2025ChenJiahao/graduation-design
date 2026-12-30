@@ -12,6 +12,16 @@ Page({
   toggle() {
     this.setData({ visible: !this.data.visible })
   },
+  offline() {
+    if (this.data.busy) return
+    this.setData({ busy: true, password: '', username: '', error: '', visible: false })
+    try {
+      api.startTeaching()
+      wx.reLaunch({ url: '/pages/cases/index', fail: () => api.logout() })
+    } catch (err) {
+      this.setData({ busy: false, error: err.message })
+    }
+  },
   async submit() {
     const { username, password, busy } = this.data
     if (busy) return

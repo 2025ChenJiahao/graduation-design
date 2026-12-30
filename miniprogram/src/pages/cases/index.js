@@ -45,7 +45,7 @@ Page({
   },
   signOut() {
     wx.showModal({
-      title: '退出工作台？', content: '本机将清空当前会话，查看病例需重新登录。',
+      title: '退出工作台？', content: (api.user() || {}).role === 'demo' ? '返回教学入口和登录页。' : '本机将清空当前会话，查看病例需重新登录。',
       confirmText: '退出', confirmColor: '#006b60',
       success: result => {
         if (result.confirm) {

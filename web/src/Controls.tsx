@@ -48,3 +48,21 @@ export function Confirm({title,action,children,close,accept,danger=false,busy=fa
     </div>
   </Modal>
 }
+export function useActiveNav(value:string|number){
+  const ref=useRef<HTMLElement>(null)
+  useEffect(()=>{
+    const rail=ref.current
+    if(!rail)return
+    const align=()=>{
+      const active=rail.querySelector<HTMLElement>('button[aria-current]')
+      if(!active||rail.scrollWidth<=rail.clientWidth)return
+      const item=active.getBoundingClientRect(),box=rail.getBoundingClientRect()
+      rail.scrollBy({left:item.left-box.left+(item.width-box.width)/2,behavior:'instant'})
+    }
+    const observer=new ResizeObserver(align)
+    observer.observe(rail)
+    align()
+    return ()=>observer.disconnect()
+  },[value])
+  return ref
+}

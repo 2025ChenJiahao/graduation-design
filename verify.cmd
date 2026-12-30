@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0"
 set PYTHONUTF8=1
-echo ArteryLab - v0.2 release verification
+echo ArteryLab - v0.3 release verification
 echo Tests use isolated synthetic databases and do not modify the working database.
 if not exist ".venv\Scripts\python.exe" (
     echo Missing Python environment. See README.md.

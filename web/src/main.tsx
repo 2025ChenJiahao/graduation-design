@@ -11,6 +11,7 @@ import './workspace.css'
 import './admin.css'
 import './type/typography.css'
 import './product.css'
+import './edition.css'
 
 const Heart = lazy(()=>import('./Heart'))
 
@@ -38,16 +39,34 @@ function Login({ enter, notice }: { enter: (user: User) => void; notice: string 
     const data = new FormData(event.currentTarget)
     void authenticate(String(data.get('username')).trim(), String(data.get('password')))
   }
-  return <main className="login">
+  const [detail,closeUp]=useState(false)
+  const portal=useRef<HTMLElement>(null)
+  function chapter(){
+    const el=portal.current!
+    if(el.scrollHeight===el.clientHeight){closeUp(!detail);return}
+    el.scrollTo({top:detail?0:el.scrollHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+  }
+  return <main className={'login'+(detail?' closeUp':'')} ref={portal} onScroll={e=>{
+    const el=e.currentTarget
+    if(el.scrollHeight>el.clientHeight&&innerWidth>880){
+      const t=el.scrollTop/(el.scrollHeight-el.clientHeight)
+      el.style.setProperty('--tour',String(t))
+      closeUp(t>.52)
+    }
+  }}>
     <section className="cover">
-      <Brand/>
-      <Suspense fallback={<div className="specimen"/>}><Heart/></Suspense>
-      <div className="coverCaption"><h1>冠脉影像<wbr/>工作站</h1>
-        <p>冠状动脉 CTA 研究与可视化</p></div>
+      <Brand/><small className="plateIndex">CARDIAC ATLAS　 /　0{detail?2:1}</small>
+      <Suspense fallback={<div className="specimen"/>}><Heart detail={detail}/></Suspense>
+      <div className="coverCaption" key={Number(detail)}>
+        <small>冠状动脉 CTA　 /　科研教学</small>
+        <h1>{detail?'冠脉近观':'冠脉影像工作站'}</h1>
+        <p>{detail?'观察前降支与回旋支的走行。':'从断层影像，到三维结构。'}</p>
+        <button className="tourLink" onClick={chapter}>{detail?'返回全貌':'近看冠脉'}<ArrowRight/></button>
+      </div>
     </section>
     <section className="access">
       <form onSubmit={submit}>
-        <h2>登录脉图</h2><p>使用医生或管理员账号进入工作站</p>
+        <div className="deskLabel">ARTERYLAB　 /　 ACCESS</div><h2>登录脉图</h2><p>使用医生或管理员账号进入工作站</p>
         <label>账号<div className="field"><UserRound/><input name="username" placeholder="请输入账号" autoComplete="username" required/></div></label>
         <label>密码<div className="field"><LockKeyhole/><input name="password" placeholder="请输入密码" autoComplete="current-password" required type={visible?'text':'password'}/>
           <button type="button" aria-label={visible?'隐藏密码':'显示密码'} onClick={()=>show(!visible)}>{visible?<EyeOff/>:<Eye/>}</button></div></label>

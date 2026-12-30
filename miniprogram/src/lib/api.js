@@ -26,6 +26,7 @@ function message(status, body) {
 
 function request(path, options = {}) {
   const owner = session
+  if (owner && owner.sample) return Promise.reject(fail('离线教学不访问服务器'))
   const auth = path !== '/login'
   if (auth && !owner) return Promise.reject(fail('请重新登录', 401))
   const header = { 'Content-Type': 'application/json' }
@@ -56,14 +57,33 @@ function request(path, options = {}) {
 }
 
 async function login(username, password) {
+  if (/^https?:\/\/(127\.0\.0\.1|localhost)(:|\/)/i.test(base) && typeof wx.getDeviceInfo === 'function') {
+    const device = wx.getDeviceInfo()
+    if (device && device.platform && device.platform !== 'devtools') {
+      throw fail('当前为电脑模拟器地址。真机请配置获授权的 HTTPS 测试服务和合法域名。')
+    }
+  }
   const reply = await request('/login', { method: 'POST', data: { username, password } })
   if (!reply || !reply.token || !reply.user || !['admin', 'doctor'].includes(reply.user.role)) {
     throw fail('登录响应无效，请检查服务地址')
   }
   session = { token: reply.token, user: reply.user }
+  selected = null
+  if (reply.user.role !== 'doctor') {
+    try { await request('/logout', { method: 'POST', timeout: 5000 }) } catch (_) { /* clear locally */ }
+    session = null
+    throw fail('此处仅供医生登录，管理员请使用 Web 管理端')
+  }
+}
+
+function startTeaching() {
+  if (session) throw fail('请先退出当前工作台')
+  selected = null
+  session = { user: { username: '离线教学', role: 'demo' }, sample: require('./teaching').sample() }
 }
 
 async function logout() {
+  if (session && session.sample) return reset(false)
   // 先发出带原令牌的请求，立即清空本地会话。迟到的响应不能影响下一位用户。
   const closing = request('/logout', { method: 'POST', timeout: 5000 })
   reset(false)
@@ -82,18 +102,30 @@ function casePath(id) {
 }
 
 async function cases() {
+  if (session && session.sample) return [session.sample]
   const rows = await request('/cases')
   if (!Array.isArray(rows)) throw fail('未能读取病例列表，请重试')
   return rows
 }
 
 async function detail(id) {
+  if (session && session.sample) {
+    if (id !== session.sample.id) throw fail('仅可访问内置合成体模', 404)
+    return session.sample
+  }
   const row = await request(casePath(id))
   if (!row || row.id !== id) throw fail('病例信息不匹配，请刷新')
   return row
 }
 
 async function slice(id, index) {
+  if (session && session.sample) {
+    const item = session.sample
+    if (id !== item.id || !Number.isInteger(index) || index < 0 || index >= item.meta.depth) {
+      throw fail('合成切片不存在', 404)
+    }
+    return '/teaching/section-' + index + '.png'
+  }
   const file = encodeURIComponent(config.sliceFile(index))
   const bytes = await request(casePath(id) + '/files/' + file, { image: true })
   const head = new Uint8Array(bytes)
@@ -104,8 +136,8 @@ async function slice(id, index) {
 }
 
 module.exports = {
-  login, logout, cases, detail, slice,
-  me: () => request('/me'),
+  startTeaching, login, logout, cases, detail, slice,
+  me: () => session && session.sample ? Promise.resolve(session.user) : request('/me'),
   user: () => session && session.user,
   select(id) { selected = id },
   selection: () => selected

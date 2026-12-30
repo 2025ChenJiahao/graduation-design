@@ -57,16 +57,27 @@ const fragmentShader = `
       opacity=clamp(.94+.06*diffuse+.05*edge,0.,1.)*reveal;
     }
 
-    gl_FragColor=vec4(color,opacity);
+    if(kind!=1 && grain>=reveal)discard;
+    if(kind==0) {
+      float fibre=sin(127.*source.y+46.*sin(source.x*1.9+source.z)+3.*sin(source.y*12.));
+      color=vec3(.31,.105,.084)+vec3(.60,.40,.34)*(.21+diffuse*.82)
+        +vec3(.31,.27,.21)*spec+vec3(.32,.34,.28)*rim+vec3(.08,.045,.03)*edge+.009*fibre;
+    }
+    if(kind==1)color+=vec3(.16,.089,.022);
+    if(kind==2)color*=.77;
+    gl_FragColor=vec4(color+.018*(grain-.5),1.);
   }
 `
 
-export default function Heart({studio=false,mini=false}:{studio?:boolean;mini?:boolean}) {
+export default function Heart({studio=false,mini=false,detail=false}:{detail?:boolean;studio?:boolean;mini?:boolean}) {
   const holder = useRef<HTMLDivElement>(null)
   const [ready, loaded] = useState(false)
   const [shell, changeShell] = useState(100)
   const vessels = shell===0
   const [scale,zoom] = useState(100)
+  const close=useRef(false)
+  close.current=detail
+  useEffect(()=>{holder.current?.dispatchEvent(new Event('redraw'))},[detail])
   const [paused, pause] = useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
   const animation = useRef({paused,shell,scale,rotation:-.28,pitch:.12})
   animation.current.paused = paused
@@ -104,6 +115,7 @@ export default function Heart({studio=false,mini=false}:{studio?:boolean;mini?:b
     observer.observe(element)
     resize()
     let disposed=false
+    const login=element.closest<HTMLElement>('.login')
     const time={value:0},beat={value:0},reveal={value:1}
     const release = (root:THREE.Object3D) => root.traverse(mesh=>{
       if(mesh instanceof THREE.Mesh) {mesh.geometry.dispose();mesh.material.dispose()}
@@ -120,12 +132,15 @@ export default function Heart({studio=false,mini=false}:{studio?:boolean;mini?:b
       const phase = time.value%1.8
       beat.value=Math.exp(-(((phase-.46)*11)**2))+.47*Math.exp(-(((phase-.7)*13)**2))
       const ease=motion.paused?1:1-Math.exp(-delta*8)
-      const yaw=motion.rotation+.13*Math.sin(time.value*.43)
+      const focus=login&&!motion.paused&&innerWidth>880&&login.scrollHeight>login.clientHeight?
+        login.scrollTop/(login.scrollHeight-login.clientHeight):close.current?1:0
+      const yaw=motion.rotation+.47*focus+.13*Math.sin(time.value*.43)
       target.rotation.y+=(yaw-target.rotation.y)*ease
       target.rotation.x+=(motion.pitch-target.rotation.x)*ease
       target.rotation.z=.07+.022*Math.sin(time.value*.82)
       reveal.value+=(motion.shell/100-reveal.value)*ease
-      target.scale.setScalar(target.scale.x+(motion.scale/100-target.scale.x)*ease)
+      target.scale.setScalar(target.scale.x+(motion.scale/100*(1+.38*focus)-target.scale.x)*ease)
+      target.position.y+=(-.17+.12*focus-target.position.y)*ease
       renderer.render(scene,camera)
       if(motion.paused || (mini && now>until)) cancelAnimationFrame(frame)
     }
@@ -149,14 +164,14 @@ export default function Heart({studio=false,mini=false}:{studio?:boolean;mini?:b
     portal?.addEventListener('pointerleave',tilt)
     const onResize = new ResizeObserver(wake)
     onResize.observe(element)
-    new GLTFLoader().load('/artery.glb',gltf=>{
+    new GLTFLoader().load('/exhibit/heart.glb',gltf=>{
       if(disposed) { release(gltf.scene); return }
       gltf.scene.traverse(mesh=>{
         if(!(mesh instanceof THREE.Mesh)) return
-        const kind=mesh.name==='Artery'?1:mesh.name==='Vein'?2:mesh.name==='Thread'?3:0
+        const kind=/^(Left|Right)_/.test(mesh.name)?1:/^(Venous|Pulmonary)_/.test(mesh.name)?2:mesh.name.startsWith('Fibres')?3:0
         mesh.material.dispose()
         mesh.material=new THREE.ShaderMaterial({vertexShader,fragmentShader,
-          uniforms:{beat,time,reveal,kind:{value:kind}},transparent:true,depthWrite:kind===1,
+          uniforms:{beat,time,reveal,kind:{value:kind}},transparent:false,depthWrite:true,
           side:kind===0?THREE.FrontSide:THREE.DoubleSide})
         mesh.renderOrder=kind===0?2:kind===1?1:3
       })

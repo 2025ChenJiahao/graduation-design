@@ -1,12 +1,15 @@
 <view class="page login">
   <view class="hero">
-    <image class="art" src="/assets/heart.png" mode="aspectFit" aria-hidden="true"/>
+    <image class="art" src="/assets/specimen.webp" webp="{{true}}" mode="aspectFit" aria-hidden="true"/>
     <view class="brand"><image class="logo" src="/assets/mark.svg"/>脉图<text class="latin">ArteryLab</text></view>
-    <view class="intro">
-      <view class="h1">冠脉 CTA</view>
+    <view class="intro"><view class="eyebrow">CTA　/　RESEARCH</view>
+      <view class="h1">冠脉影像</view>
       <view class="h1">科研阅览台</view>
     </view>
   </view>
+  <button class="offline spread" bindtap="offline" disabled="{{busy}}">
+    <text>离线教学</text><text class="fine">合成切片与报告 · 无需登录　→</text>
+  </button>
   <view class="panel form">
     <view class="spread"><text class="h2">医生登录</text><text class="fine">仅限授权人员</text></view>
     <label for="username">账号</label>

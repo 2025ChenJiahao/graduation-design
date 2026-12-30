@@ -1,4 +1,5 @@
 """Isolated end-to-end tests. No writes to shared runtime, credentials or weights."""
+import json
 import gzip
 import io
 import tempfile
@@ -292,6 +293,32 @@ def test_blender_reconstruction_uploaded_cta(client, monkeypatch):
     again = c.post(path + '/model', headers=d)
     assert again.content == response.content
     error(c.post(path + '/model', headers=a), 404)
+
+
+def test_two_uploaded_volumes_have_their_own_glb_topology(client):
+    """Blender must export the exact triangles for each analysis, not a common exhibit."""
+    from backend.blender_models import blender_path
+    if not blender_path():
+        pytest.skip("local Blender is not configured")
+    h = login(client)
+    counts = []
+    for r in [2.4, 4.1]:
+        x, y, z = np.indices((52, 52, 38))
+        lumen = (x-25-5*np.sin(z/8))**2+(y-25-3*np.cos(z/8))**2 < r*r
+        hu = np.where(lumen & (z>1) & (z<36), 380, -100).astype("<i2")
+        volume = nib.Nifti1Image(hu, np.diag([.65, .65, .9, 1])).to_bytes()
+        path = upload(client, h, files=[("files", ("curved.nii", volume))])
+        assert run(client,h,path)["status"] == "done"
+        mesh = ok(client.get(path+"/files/mesh.json",headers=h))
+        glb = client.post(path+"/model",headers=h).content
+        assert glb[:4] == b'glTF'
+        doc = json.loads(glb[20:20+int.from_bytes(glb[12:16],"little")])
+        primitive = doc["meshes"][0]["primitives"][0]
+        indices = doc["accessors"][primitive["indices"]]["count"]
+        assert indices == len(mesh["faces"]) > 0
+        counts.append(indices//3)
+    print("Synthetic CTA triangle counts",counts)
+    assert counts[0] != counts[1]
 
 
 def test_blender_unavailable_retains_original_mesh(client, monkeypatch):

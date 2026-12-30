@@ -16,7 +16,7 @@ function summary(row) {
   const meta = row.meta
   const evaluated = !!meta && meta.evaluated === true
   return {
-    id: row.id, name: row.name, demo: row.demo, date: dateText(row.created_at),
+    id: row.id, name: row.name, demo: row.demo, offline: !!row.offline, date: row.offline ? '内置合成体模' : dateText(row.created_at),
     status: row.status, statusName: statusNames[row.status] || '状态未知',
     busy: busy(row), stage: row.stage, progress: clamp(Math.round(row.progress), 100),
     evaluated,
@@ -62,7 +62,7 @@ function versions(row) {
   return (row.reports || []).slice().sort((a, b) => b.version - a.version)
     .map(report => ({
       version: report.version, content: report.content,
-      caption: 'V' + report.version + '   ' + dateText(report.created_at) + (report.current === false ? ' · 早期结果' : '')
+      caption: row.offline ? '教学示例 V' + report.version : 'V' + report.version + '   ' + dateText(report.created_at) + (report.current === false ? ' · 早期结果' : '')
     }))
 }
 
