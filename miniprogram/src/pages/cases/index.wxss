@@ -1,0 +1,17 @@
+.account { margin-left: auto; max-width: 235rpx; }
+.exit { margin-left: 24rpx; padding: 20rpx 0 20rpx 16rpx; font-size: 26rpx; }
+.title { margin: 40rpx 0 26rpx; }
+.search { border: 2rpx solid #d8e7eb; border-radius: 19rpx; background: white; padding-left: 28rpx; }
+.search input { height: 88rpx; }
+.clear { font-size: 42rpx; padding: 10rpx 26rpx; color: #5c737d; }
+.lens { position: relative; width: 28rpx; height: 28rpx; border: 3rpx solid #627c86; border-radius: 50%; margin: 0 25rpx 4rpx 0; }
+.lens::after { content: ""; position: absolute; width: 13rpx; height: 3rpx; background: #627c86; right: -10rpx; bottom: -5rpx; transform: rotate(45deg); }
+.filters { margin: 24rpx -6rpx; }
+.filter { font-size: 25rpx; min-width: 88rpx; border-radius: 16rpx; color: #506972; padding: 19rpx 12rpx; }
+.active { background: #006b60; color: white; }
+.count { margin: 30rpx 4rpx 4rpx; }
+.card { margin-top: 18rpx; padding-bottom: 22rpx; }
+.badge { margin-left: 18rpx; }
+.identity { margin-top: 14rpx; }
+.demo { margin-right: 16rpx; }
+.bottom { margin-top: 26rpx; padding-top: 20rpx; border-top: 1rpx solid #e7eff2; }

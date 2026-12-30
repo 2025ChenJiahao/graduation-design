@@ -1,0 +1,13 @@
+{
+  "description": "脉图 ArteryLab · 冠脉 CTA 科研阅览",
+  "projectname": "ArteryLab",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "src/",
+  "appid": "touristappid",
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "postcss": true,
+    "minified": true
+  }
+}

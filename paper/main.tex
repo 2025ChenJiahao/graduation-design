@@ -1,0 +1,163 @@
+\documentclass[UTF8,zihao=-4,oneside,openany,fontset=windows]{ctexrep}
+\usepackage[a4paper,top=25.4mm,bottom=25.4mm,left=31.75mm,right=31.75mm,headheight=16pt]{geometry}
+\usepackage{graphicx,amsmath,booktabs,fancyhdr,url}
+\usepackage[hidelinks]{hyperref}
+\setmainfont{Times New Roman}
+\setlength{\parindent}{2em}
+\linespread{1.25}
+\setlength{\emergencystretch}{2em}
+\ctexset{chapter={format=\centering\heiti\zihao{3},beforeskip=26pt,afterskip=16pt,number=\chinese{chapter}},
+section={format=\heiti\zihao{4},beforeskip=12pt,afterskip=5pt},contentsname={目\quad 录}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\zihao{5}本科毕业设计（论文）}
+\fancyfoot[C]{\thepage}
+\fancypagestyle{plain}{\fancyhf{}\fancyhead[C]{\zihao{5}本科毕业设计（论文）}\fancyfoot[C]{\thepage}}
+\newcommand{\refn}[1]{\textsuperscript{\cite{#1}}}
+\newcommand{\screen}[2]{\begin{figure}[htbp]\centering\includegraphics[width=.94\linewidth]{#1}\caption{#2}\end{figure}}
+\setcounter{tocdepth}{1}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{16mm}
+\includegraphics[width=.65\linewidth]{school.png}\par
+\vspace{17mm}
+{\heiti\zihao{1}本科毕业设计（论文）\par}
+\vspace{20mm}
+{\heiti\zihao{2}基于 YOLO 模型的冠心病\\风险斑块检测方法研究\par}
+\vspace{12mm}
+{\zihao{4}工程验证阶段稿\par}
+\vfill
+\begin{tabular}{rl}
+院系与专业 & \underline{\hspace{66mm}}\\[6mm]
+姓名与学号 & \underline{\hspace{66mm}}\\[6mm]
+指导教师 & \underline{\hspace{66mm}}
+\end{tabular}
+\vspace{22mm}
+\end{titlepage}
+\pagenumbering{Roman}
+\chapter*{摘\quad 要}
+冠状动脉 CT 血管造影图像按层存储，同一血管分支在不同层面上的位置随走行变化。对一处可疑斑块进行复核，需要在候选框、原始层号和周围血管结构之间建立可追溯的联系。针对这一需求，课题设计了由影像处理、轴位目标检测和人工复核组成的工作站，并将小目标检出作为模型比较的主要问题。
+
+系统读取 DICOM 序列或 NIfTI 体数据，按物理间距筛选管状候选区域，在连通分量内搜索中心路径，沿路径重采样得到拉直视图。轴位检测采用 YOLOv8n 基线及带有高分辨率检测层的变体，使用患者编号划分数据，分别记录候选类别、置信度及归一化位置。浏览器提供切片定位、分割叠加、三维重建和报告版本管理，微信小程序提供医生端查阅功能。
+
+在一例参与参数调整的 ImageCAS 公开样本上，保存的分割掩膜与参考标注的 Dice 系数为 0.433，约三分之二的参考前景未被覆盖。两种检测结构在合成数据上各运行一轮，固定阈值下均未命中验证集目标。现阶段完成了数据传递与复核流程验证。三类斑块的检出性能、分支覆盖程度和阅片时间变化仍需独立标注与对照实验评估。
+
+\bigskip\noindent{\heiti 关键词}\quad 冠状动脉 CTA，目标检测，YOLO，曲面重建，小目标
+
+\chapter*{\bfseries ABSTRACT}
+Coronary CT angiography depicts a curved vessel across multiple axial slices. Reviewing a candidate plaque requires a link between its bounding box, its original slice and the surrounding vessel geometry. This project implements a research workstation that connects image processing, axial detection and human review.
+
+The pipeline accepts DICOM series or NIfTI volumes, ranks tubular components in physical space and extracts a path for curved planar reformation. The detection experiment compares a YOLOv8n baseline with a variant that includes a higher resolution detection head. Patient identifiers determine the data partitions. The web client combines slice navigation, mask overlays, surface rendering and versioned reports. A WeChat mini program supports mobile review.
+
+On a single ImageCAS volume used during development, the saved mask achieved a Dice score of 0.433. Both detector variants completed a one-epoch synthetic check. Neither matched any validation target at the fixed operating point. These checks establish that the software can exchange and display results. Independent annotations and controlled studies are still required to assess plaque detection, branch coverage and review time.
+
+\bigskip\noindent\textbf{KEY WORDS}\quad coronary CTA, object detection, YOLO, curved planar reformation, small objects
+\tableofcontents
+\clearpage\pagenumbering{arabic}
+\chapter{绪论}
+\section{研究问题}
+一次检查可产生数百幅断层影像。若模型只输出裁剪后的截图，复核者难以确定目标处于哪一层，也无法知道图片来自哪一次处理。课题将一个候选定义为检查、分析版本、层号、矩形、类别和置信度的组合。每次保存复核意见时，系统保留生成该意见所依据的结果版本。这个设计允许在更换检测权重后追查早期结果。
+
+任务要求区分钙化、脂化和纤维化。非钙化斑块成分的判别会受血管衰减与密度阈值影响\refn{maffei}。在获得标注说明前，三类名称仅作为拟接入的类别。组织学成分、影像表型和后续事件风险需要各自的参照依据，本阶段不对三者建立等价关系。
+\section{相关工作}
+ImageCAS 提供冠脉区域的分割基准\refn{imagecas}。掩膜适合检查体素重叠，却不能直接给出斑块成分框。Schaap 等讨论了中心线评价与参考数据\refn{schaap}。细小分支即使仅占前景的一小部分，也可能对应一处完整的待复核区域。体积指标与路径覆盖因此应分别记录。
+
+曲面重建通过沿曲线重采样呈现弯曲的管状结构\refn{cpr}。Zreik 等以冠状动脉多平面重建为输入研究斑块与狭窄\refn{zreik}。本课题采用轴位二维框作为检测单位，无法直接与血管段级分类结果比较。YOLO 将位置和类别预测组织在统一框架中\refn{yolo}。结合特征金字塔的多尺度表达思路\refn{fpn}，课题将比较提高输入分辨率和增加高分辨率检测层对小目标召回的影响。
+
+\chapter{冠脉几何处理}
+\section{体数据与坐标}
+DICOM 导入检查序列一致性、层面方向和间距，按层位置排序。NIfTI 导入读取体素数据与空间变换。内部数组顺序为层、行、列，物理坐标变换按列、行、层输入。记齐次变换矩阵为 $A$，第 $k$ 层、第 $j$ 行、第 $i$ 列对应的位置满足
+\begin{equation}
+  (x,y,z,1)^\mathsf{T}=A(i,j,k,1)^\mathsf{T}.
+\end{equation}
+物理坐标采用 LPS 约定，长度单位为毫米。服务端把灰度截断至 $[-200,700]$ 并映射至 8 位，供前端显示和轴位检测使用。显示端调节对比度不能还原截断范围以外的原始强度。
+\section{候选区域与中心线}
+研究基线在平滑后保留强度介于 145 与 850 之间的体素，计算半宽约为 4.25 mm 的局部邻域内亮体素占比，去除占比达到 0.38 的位置。按连通分量的物理跨度、体积与跨度之比、离中心距离和边界接触情况排序。最高分分量用于提取路径。若次高分超过最高分的六成，将其次高分分量并入显示掩膜。该规则可能排除粗大近端或将邻近高密度结构纳入前景。
+
+在主分量内连接相邻体素，先按物理距离进行两次最远点搜索以选取端点。设 $d_i$ 是体素到背景的距离，$\ell_{ij}$ 是相邻点间距，第二阶段最短路边权取
+\begin{equation}
+ w_{ij}=\frac{\ell_{ij}}{2}\left[(0.25+d_i)^{-2}+(0.25+d_j)^{-2}\right].
+\end{equation}
+远离边界的走行代价较低。路径经平滑后检查采样点是否仍在前景内。该过程输出一条主路径，缺少分支命名和冠脉开口定位。沿弧长取 800 个点，将前一位置的横轴投影至下一点的法平面并归一化。按五个深度位置采样后取最大值，生成拉直图。
+
+\chapter{目标检测实验设计}
+\section{标注与患者划分}
+按照医学影像人工智能研究报告清单对数据来源和评价过程的要求\refn{claim}，实验清单记录匿名患者编号、检查编号、层号、切片路径和标签路径。每个类别框以归一化中心与宽高表示。完成复核的阴性层使用空标签，未标注切片不参加训练。校验程序检查图像重复、同一检查跨患者、框越界及类别越界等问题。患者划分优先于切片划分，同一患者的多次检查归入同一集合。冻结划分后保留数据摘要和训练配置。
+
+\section{结构与分辨率的对照}
+基线 YOLOv8n 使用 P3 至 P5 检测层。变体增加步长为 4 的 P2 输出并调整融合路径。输入边长从 512 提高到 768 时，同一归一化宽度对应的像素数增至 1.5 倍。增加 P2 则改变特征网格与融合结构，两组调整需要分别比较。
+\begin{table}[htbp]\centering
+\caption{拟在真实标注上运行的四组对照}
+\begin{tabular}{cccc}\toprule 组别 & 检测层 & 输入边长 & 主要比较对象\\\midrule
+A & P3--P5 & 512 & 基线\\
+B & P2--P5 & 512 & A\\
+C & P3--P5 & 768 & A\\
+D & P2--P5 & 768 & B、C\\\bottomrule
+\end{tabular}\end{table}
+
+\section{评价规则}
+按片、按类进行一对一匹配。候选按置信度降序逐一匹配尚未分配的同类真值，最大交并比至少为 0.50 时计为命中。固定工作点取置信度 0.25、非极大值抑制交并比 0.70。以归一化面积小于 $(32/512)^2$ 为小目标判据。该判据不随网络输入边长变化，不能解释为毫米尺度。验证集用于选择方案，测试集在方案冻结后使用。记录各类平均精度、召回率、每片误报和耗时，分母为零的指标标记为未定义。
+
+\chapter{工作站的设计与实现}
+\section{处理任务与版本管理}
+浏览器通过 FastAPI 提交脱敏影像，元数据写入关系数据库，像素内容按病例编号和结果编号分目录保存。每个任务生成独立目录，完成文件检查后切换当前结果。中断时保留失败状态。医生按归属访问病例，管理员维护账户、权重选择与操作记录。已保存的报告只通过新增版本修订。旧报告的结果编号与最新结果不同时，界面显示历史提示。
+
+\section{轴位复核}
+用户选择候选时，工作站切换到该候选所在切片。系统内部层号从零开始，界面从一开始。图中的第 81 层对应存储索引 80。矩形坐标和图像共用缩放变换。图中框由合成程序预设，供检查位置与交互使用。
+\screen{doctor.png}{合成体模的轴位定位界面}
+\clearpage
+\section{两种三维视图的数据来源}
+病例视图对当前掩膜执行等值面提取，将网格顶点变换至物理坐标后交给 vtk.js 显示。打开中心线时降低表面不透明度，便于检查路径与管壁的关系。图中为合成数据的几何表面。
+\screen{volume.png}{合成冠脉表面与中心线控制入口}
+
+登录页和心脏示意窗口使用独立的 Blender 作品。三维模型按心脏轮廓、分支与纤维分层，浏览器以着色器改变轮廓透明度和高光位置。示意窗口不接收病例参数，关闭后回到原阅片位置。工作站避免在病例区域播放与原始数据无关的动画。
+
+\section{移动端查阅}
+微信小程序使用同一接口读取本人病例、任务状态、切片和报告历史。当前联调通过本机接口和请求模拟层完成。微信开发者工具中的正式项目配置、设备兼容性、弱网切换和真机交互仍需验证。
+
+\chapter{工程验证与误差分析}
+\section{公开样本的几何核对}
+选取 ImageCAS 编号 1 的体数据，矩阵大小为 $512\times512\times275$，面内间距约为 0.377 mm，层间距为 0.5 mm。初版筛选选错结构，与参考掩膜的重叠为零。调整工作分辨率、局部占比与连通分量排序后，使用服务端保存的逐层掩膜进行复核。记预测前景为 $P$，参考前景为 $G$，得到
+\begin{equation}
+ D=\frac{2|P\cap G|}{|P|+|G|}=\frac{2\times34668}{51990+108270}=0.43265.
+\end{equation}
+参考前景中有 73\,602 个体素未被覆盖，预测前景中有 17\,322 个体素位于参考区域之外。缺失体素多于额外体素。下一步需按分支检查近端缺失和远端断裂，核对局部密度限制与连通分量截断分别遗漏了哪些区域。该例参与参数选择，无法估算独立测试性能。参考掩膜也未提供三类斑块框。
+
+\section{合成数据流程检查}
+使用 CPU、随机种子 42、输入边长 128 和批量 4，对两种随机初始化的检测器各训练一轮。验证集包含 6 张合成切片和 12 个框，其中 4 个符合小目标定义。表中统计仅反映程序试运行。
+\begin{table}[htbp]\centering
+\caption{合成数据单轮检查结果}
+\begin{tabular}{lrrrrr}\toprule
+结构 & 参数量 & 命中 & 误报 & 漏检 & mAP50\\\midrule
+基线 & 3\,011\,433 & 0 & 0 & 12 & 0\\
+P2 变体 & 2\,926\,956 & 0 & 0 & 12 & 0\\\bottomrule
+\end{tabular}\end{table}
+
+两组在固定工作点均未输出候选，召回率为零，精确率分母为零。仅凭这次试运行无法判断检测层改变是否有效。参数量的差别也说明，新增输出层的同时融合路径发生了变化。正式比较应报告计算量和重复训练的波动。
+
+\chapter{全文总结}
+课题已实现从影像导入到结果复核的本地软件流程。公开样本暴露了连通区域筛选的局限。单条主路径即使连续，也不能保证完整冠脉树得到覆盖。合成试验验证了训练、评估和绘图程序可以衔接，检测能力尚无真实标注支持。
+
+后续工作首先核对教师提供的数据字典，记录三类斑块的标注单位、参考方法、混合斑块归类规则及争议样本处理方式。若仅提供分割掩膜，需单独组织斑块框标注。随后锁定患者划分，在相同训练预算下执行四组对照，独立记录分支遗漏、误报与小目标漏检。验证阅片效率还需预先设计人工对照研究，记录每例复核时间和漏检情况，软件推理耗时不能单独回答这一问题。
+
+\clearpage\phantomsection\addcontentsline{toc}{chapter}{参考文献}
+\begin{thebibliography}{99}
+\bibitem{maffei} Maffei E, Nieman K, Martini C, 等．Classification of noncalcified coronary atherosclerotic plaque components on CT coronary angiography: impact of vascular attenuation and density thresholds[J]．La Radiologia Medica, 2012, 117(2): 230–241． DOI \url{10.1007/s11547-011-0744-z}.
+\bibitem{imagecas} Zeng A, Wu C, Lin G, 等．ImageCAS: A large-scale dataset and benchmark for coronary artery segmentation based on computed tomography angiography images[J]．Computerized Medical Imaging and Graphics, 2023, 109: 102287． DOI \url{10.1016/j.compmedimag.2023.102287}.
+\bibitem{schaap} Schaap M, Metz C T, van Walsum T, 等．Standardized evaluation methodology and reference database for evaluating coronary artery centerline extraction algorithms[J]．Medical Image Analysis, 2009, 13(5): 701–714． DOI \url{10.1016/j.media.2009.06.003}.
+\bibitem{cpr} Kanitsar A, Fleischmann D, Wegenkittl R, 等．CPR – curved planar reformation[A]．见 IEEE Visualization 2002[C]．Piscataway: IEEE, 2002．37–44． DOI \url{10.1109/VISUAL.2002.1183754}.
+\bibitem{zreik} Zreik M, van Hamersvelt R W, Wolterink J M, 等．A recurrent CNN for automatic detection and classification of coronary artery plaque and stenosis in coronary CT angiography[J]．IEEE Transactions on Medical Imaging, 2019, 38(7): 1588–1598． DOI \url{10.1109/TMI.2018.2883807}.
+\bibitem{yolo} Redmon J, Divvala S, Girshick R, 等．You only look once: Unified, real-time object detection[A]．见 2016 IEEE Conference on Computer Vision and Pattern Recognition[C]．Piscataway: IEEE, 2016．779–788． DOI \url{10.1109/CVPR.2016.91}.
+\bibitem{fpn} Lin T Y, Dollár P, Girshick R, 等．Feature pyramid networks for object detection[A]．见 2017 IEEE Conference on Computer Vision and Pattern Recognition[C]．Piscataway: IEEE, 2017．936–944． DOI \url{10.1109/CVPR.2017.106}.
+\bibitem{claim} Tejani A S, Klontzas M E, Gatti A A, 等．Checklist for Artificial Intelligence in Medical Imaging (CLAIM): 2024 update[J]．Radiology: Artificial Intelligence, 2024, 6(4): e240300． DOI \url{10.1148/ryai.240300}.
+\end{thebibliography}
+\chapter*{致\quad 谢}
+\addcontentsline{toc}{chapter}{致谢}
+感谢 ImageCAS 数据集作者公开冠脉影像及参考掩膜，使开发阶段能够核对分割输出与参考区域之间的偏差。课题组的具体分工、数据授权来源与指导情况将在最终提交前按实际贡献补充。
+\chapter*{毕业设计小结}
+\addcontentsline{toc}{chapter}{毕业设计小结}
+开发过程中的一次失败发生在图像可以正常显示之后。最初排序得到的结构能够生成连续网格，和参考掩膜比较时却没有交集。这一现象促使验证流程从检查文件是否齐全，扩展到核对逐层图像的空间变换和前景重叠。界面也将示意模型、合成标记、未评估病例和模型候选四种来源分别标识。
+
+检测程序的单轮试验则暴露了另一个问题。当没有任何预测框时，误报数为零，但漏检数等于全部真值数。将命中、误报和漏检并列呈现，有助于区分程序已执行、检测器未输出以及目标确实不存在这几种情形。
+\end{document}

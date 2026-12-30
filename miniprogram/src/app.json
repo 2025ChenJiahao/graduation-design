@@ -1,0 +1,12 @@
+{
+  "pages": ["pages/login/index", "pages/cases/index", "pages/detail/index"],
+  "window": {
+    "navigationBarBackgroundColor": "#f3f8fa",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "脉图 ArteryLab",
+    "backgroundColor": "#f3f8fa",
+    "backgroundTextStyle": "dark"
+  },
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

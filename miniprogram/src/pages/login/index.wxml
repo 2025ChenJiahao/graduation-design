@@ -1,0 +1,23 @@
+<view class="page login">
+  <view class="hero">
+    <image class="art" src="/assets/heart.png" mode="aspectFit" aria-hidden="true"/>
+    <view class="brand"><image class="logo" src="/assets/mark.svg"/>脉图<text class="latin">ArteryLab</text></view>
+    <view class="intro">
+      <view class="h1">冠脉 CTA</view>
+      <view class="h1">科研阅览台</view>
+    </view>
+  </view>
+  <view class="panel form">
+    <view class="spread"><text class="h2">医生登录</text><text class="fine">仅限授权人员</text></view>
+    <label for="username">账号</label>
+    <input id="username" data-field="username" value="{{username}}" bindinput="input" disabled="{{busy}}" placeholder="请输入科研账号" confirm-type="next" maxlength="128"/>
+    <label for="password">密码</label>
+    <view class="field row">
+      <input class="grow" id="password" data-field="password" value="{{password}}" bindinput="input" password="{{!visible}}" disabled="{{busy}}" placeholder="请输入密码" confirm-type="done" bindconfirm="submit" maxlength="256"/>
+      <button bindtap="toggle" disabled="{{busy}}">{{visible ? '隐藏' : '显示'}}</button>
+    </view>
+    <view wx:if="{{error}}" class="notice wrap">{{error}}</view>
+    <button class="primary" bindtap="submit" loading="{{busy}}" disabled="{{busy}}">{{busy ? '正在登录' : '登录工作台'}}</button>
+  </view>
+  <view class="footer">仅供科研使用 · 请勿录屏或转发病例信息</view>
+</view>

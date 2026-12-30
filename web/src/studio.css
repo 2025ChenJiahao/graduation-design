@@ -1,0 +1,173 @@
+@import "./type/font.css";
+
+:root {
+  color-scheme:dark;
+  --accent:#65e4cb;
+  --edge:#273740;
+  --muted:#98acb5;
+  --surface:#122029;
+  --chrome:#101c24;
+  --glass:rgba(18,37,47,.78);
+  --wash:rgba(91,211,191,.1);
+  background:#091219;
+  color:#e2edf2;
+  font-family:"Instrument Sans","Microsoft YaHei UI",sans-serif;
+  -webkit-font-smoothing:antialiased
+}
+.login {
+  position:relative;
+  grid-template-columns:58fr 42fr;
+  background:radial-gradient(ellipse at 27% 40%,#123e50 0%,#0a2231 29%,transparent 58%),
+    radial-gradient(ellipse at 85% 90%,#0c2c31,transparent 45%),#050e17;
+  overflow:hidden
+}
+.login:before {
+  position:absolute;inset:0;pointer-events:none;content:"";
+  background-image:radial-gradient(#b9d7f135 .7px,transparent 1px);
+  background-size:23px 23px;mask-image:linear-gradient(105deg,#000,transparent 75%)
+}
+.cover {position:relative;isolation:isolate;background:none;padding:4.5vh 4vw;min-height:660px}
+.cover:before {display:none}
+.cover .brand,.coverCaption {z-index:1;width:fit-content;pointer-events:none}
+.brand {letter-spacing:-.025em}
+.brand>svg {color:#78edda;filter:drop-shadow(0 0 10px #2fe6b058)}
+.cover .brand b {font-size:23px}
+.cover .brand span {font-size:23px}
+.cover h1 {letter-spacing:.025em;font-size:clamp(24px,2vw,36px);font-weight:580;margin:0 0 4px}
+.cover p {font-size:14px;letter-spacing:.07em;color:#a0c1ca}
+.specimen {
+  position:absolute;inset:5% -4% 8% 0;display:grid;place-items:center;
+  container-type:size;background:url('./poster.png') center / contain no-repeat
+}
+.specimen.live {background:none;mask-image:none}
+.model {position:absolute;inset:0;cursor:grab;touch-action:none;outline-offset:-6px}
+.model:active {cursor:grabbing}
+.model canvas {display:block}
+.orbit {
+  width:min(83cqw,84cqh);aspect-ratio:1;border-radius:50%;position:absolute;
+  border:1px solid #7ccbc421;pointer-events:none;opacity:0
+}
+.live .orbit {opacity:1}
+.orbit:before,.orbit:after {content:"";position:absolute;border-radius:50%}
+.orbit:before {
+  inset:-12px;
+  background:repeating-conic-gradient(#81c9d655 0 .23deg,transparent .25deg 3deg);
+  mask-image:radial-gradient(closest-side,transparent calc(100% - 6px),black calc(100% - 5px))
+}
+.orbit:after {inset:6%;border:1px dashed #9edddd17}
+.modelControls {
+  display:flex;gap:3px;position:absolute;bottom:-2.5%;right:7%;padding:5px;
+  border-radius:24px;background:rgba(6,22,31,.48);border:1px solid #b9e2e32b;backdrop-filter:blur(14px)
+}
+.modelControls button {height:32px;min-width:33px;color:#d7f2f4;border-radius:18px;font-size:13px;font-weight:480}
+.modelControls button:first-child {padding:0 11px}
+.modelControls button:hover,.modelControls [aria-pressed=true] {color:var(--accent);background:var(--wash)}
+.modelControls svg {width:16px}
+.access {padding:56px 6vw 68px 0}
+.access form {
+  position:relative;padding:clamp(26px,3.4vw,58px);width:min(100%,470px);
+  background:linear-gradient(140deg,#82b9ca14,transparent 58%),#0d202cbd;
+  border:1px solid #c6eafa26;box-shadow:inset 0 1px #d2f5ff10,0 32px 100px #0003;
+  border-radius:26px;backdrop-filter:blur(24px)
+}
+.access h2 {font-size:30px;font-weight:600}
+.access p {margin:8px 0 30px}
+.access label {color:#c3d7df;font-weight:500;font-size:14px}
+.access .field {height:50px;border-radius:10px}
+.access footer {color:#88a1ad;padding-right:6vw}
+.field,dialog input:not([type=checkbox]),.admin input,select,textarea {
+  background:#07131d99;color:#d2e4ea;border:1px solid #36505e
+}
+.field {color:#7897a5}
+.field input {color:white}
+.field:focus-within {box-shadow:0 0 0 3px #54e6c715;border-color:var(--accent)}
+.field input::placeholder,textarea::placeholder {color:#77919e}
+.primary,.add {background:#6be3cf;color:#052524;border:1px solid #99f7e5}
+.primary:enabled:hover,.add:enabled:hover {color:#022723;background:#a0f6e7}
+.enter {background:linear-gradient(110deg,#8df0d5,#55dbd1);box-shadow:0 5px 24px #37d9ba1c;border-radius:10px;letter-spacing:.04em}
+.enter:hover svg {transform:translateX(4px)}
+.enter svg {transition:transform .2s}
+.rule:before,.rule:after {background:#b5d1e024}
+.demo button,.outlineButton {background:#b0ddff06;border-color:#b4def633;color:#d1e5ec}
+.demo button:hover:enabled,.outlineButton:hover:enabled {background:var(--wash);border-color:#68d9cc66}
+.error {background:#582c2d73;color:#ffb197}
+dialog {border:1px solid #4e697977}
+dialog::backdrop {background:#020b14aa;backdrop-filter:blur(8px)}
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes appear {from {opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes reveal {from {opacity:0}to{opacity:1}}
+  .access form,dialog[open] {animation:appear .4s ease-out both}
+  .live .model {animation:reveal .7s ease-in-out}
+}
+@media(max-width:1080px) {
+  .login {grid-template-columns:53fr 47fr}
+  .cover {padding:36px 25px}
+  .specimen {inset:7% -1% 12%}
+  .modelControls {bottom:0;right:auto}
+  .access {padding-right:3vw}
+}
+@media(max-width:880px) {
+  .login {display:block;min-height:100svh;background:radial-gradient(ellipse at 40% 25%,#123e50,transparent 55%),#06121b}
+  .cover {height:39svh;min-height:275px;padding:20px 24px}
+  .cover .brand span {display:inline;font-size:17px}
+  .cover .brand b {font-size:18px}
+  .cover .brand svg {width:28px}
+  .coverCaption h1 {font-size:18px;max-width:6em;text-wrap:balance;line-height:1.45}
+  .coverCaption p {display:none}
+  .cover .specimen {inset:12% 0 0 9%}
+  .modelControls {right:12px;bottom:14px;display:grid}
+  .modelControls button:first-child {font-size:0;padding:0;gap:0}
+  .access {padding:0 15px 58px}
+  .access form {padding:24px 26px;border-radius:20px;backdrop-filter:none}
+  .access p {margin:4px 0 14px}
+  .access h2 {font-size:23px}
+  .access footer {bottom:18px;padding:0}
+  .access label {margin:13px 0 6px}
+  .access .field,.access .enter {height:44px}
+  .enter {margin-top:18px}
+  .rule {margin:18px 0 12px}
+}
+header .studioLink {width:auto;height:34px;font-size:13px;gap:7px;border-radius:25px;padding:0 14px;
+  color:#93efdd;background:linear-gradient(110deg,#1c403f88,#172c36);border:1px solid #6edec43d}
+header .studioLink:hover {background:#1a4546}
+.studio {width:min(1180px,94vw);height:min(800px,90dvh);padding:0;overflow:hidden;border-radius:24px;
+  background:radial-gradient(ellipse at 68% 46%,#174454 0%,#0b2331 36%,transparent 70%),#070f18}
+.studio::backdrop {background:#020810c9;backdrop-filter:blur(14px)}
+.studio .specimen {inset:2% 0 10% 32%}
+.studio .modelControls {right:auto;bottom:-7%}
+.studio .dismiss {position:absolute;top:20px;right:20px;width:38px;height:38px;z-index:2;
+  border-radius:50%;color:#e1ebef;background:#142532;border:1px solid #ffffff23}
+.studio .dismiss:hover {background:#274053}
+.layers {position:absolute;left:5%;width:26%;top:50%;transform:translateY(-50%)}
+.layers small {color:#7ce4d8;letter-spacing:.19em}
+.layers h2 {font-size:clamp(26px,3.2vw,44px);letter-spacing:.04em;margin:16px 0 10px}
+.layers p {line-height:1.9;font-size:14px}
+.legend {display:flex;gap:24px;font-size:13px;margin:34px 0}
+.legend span:before {content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:9px;
+  background:#ff9947;box-shadow:0 0 14px #fb7634}
+.legend span+span:before {background:#79f4fc;box-shadow:0 0 14px #4be8ef}
+.poses {display:flex;gap:6px}
+.poses button {height:38px;background:#112633;flex:1;border:1px solid #34505f}
+.poses button:hover {background:#1d4248}
+.layers label {display:block;font-size:14px;font-weight:450;margin:26px 0}
+.layers output {float:right;color:#9aeedd;font-variant-numeric:tabular-nums}
+.layers input {display:block;width:100%;height:16px;margin-top:11px;accent-color:#75e3d1;cursor:pointer}
+.layers .gesture {font-size:13px}
+@media(max-width:880px),(max-height:570px) {
+  .studio {overflow:auto}
+  .studio .specimen {position:relative;height:48dvh;min-height:260px;inset:auto}
+  .studio .modelControls {right:8px;bottom:0}
+  .studio .dismiss {top:12px;right:12px}
+  .layers {position:absolute;top:max(48dvh,260px);width:90%;transform:none;padding:0 0 18px}
+  .layers small,.gesture {display:none}
+  .layers h2 {margin:4px 0;font-size:22px}
+  .layers p {font-size:12px;line-height:1.6}
+  .layers br {display:none}
+  .legend,.layers label {margin:14px 0}
+  header .studioLink {padding:0 9px}
+}
+@media print {
+  :root {color-scheme:light;background:white;color:black}
+  .workspace,.panel {background:white}
+  .report small {color:black}
+}

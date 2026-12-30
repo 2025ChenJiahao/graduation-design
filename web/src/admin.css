@@ -1,0 +1,158 @@
+.management {padding-bottom:36px;background:radial-gradient(ellipse at 55% 0,#123143 0%,transparent 68%),#07121d}
+.admin {width:min(1280px,92vw);margin:clamp(20px,3.5vh,48px) auto 0}
+.overview {
+  position:relative;isolation:isolate;overflow:hidden;border-radius:22px;
+  background:radial-gradient(ellipse at 76% 38%,#174962aa,transparent 48%),linear-gradient(110deg,#132d3b 0%,#0d2333 50%,#092033);
+  border:1px solid #345365;box-shadow:inset 0 1px 0 #ffffff05,0 14px 48px #0002;
+  padding:clamp(24px,2.25vw,36px) clamp(24px,2.8vw,44px)
+}
+.overview:before {
+  content:"";position:absolute;inset:0;z-index:-2;
+  background:radial-gradient(#96f3ff42 .65px,transparent .86px) center/17px 17px;
+  mask-image:linear-gradient(90deg,transparent 24%,black)
+}
+.flow {position:absolute;right:0;top:0;height:100%;width:54%;z-index:-1;mask-image:linear-gradient(90deg,transparent 5%,black 37%)}
+.heartPortal {position:absolute;right:4.5%;width:30%;height:100%;top:0;border-radius:50%}
+.heartPortal:before {position:absolute;content:"";inset:0;background:url('./poster.png') center/contain no-repeat}
+.heartPortal:has(.live):before {background:none}
+.miniHeart {position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 0 22px #36e4ff36);transition:filter .4s}
+.heartPortal:hover .miniHeart {filter:drop-shadow(0 0 28px #36e4ff60)}
+.heartPortal:after {content:"";position:absolute;height:120%;aspect-ratio:1;top:-10%;z-index:-1;border-radius:50%;border:1px solid #8be8ff25;
+  box-shadow:0 0 0 18px #ffffff02,0 0 0 19px #8be8ff12}
+.overview h1 {font-size:clamp(21px,1.85vw,28px);letter-spacing:.035em;font-weight:600}
+.overview .row {gap:7px;width:fit-content}
+.overview .row .refreshBtn svg {width:16px}
+.overview .row small {color:#a7c5d4}
+.metrics {display:grid;grid-template-columns:repeat(4,1fr);margin-top:clamp(25px,4vh,46px);width:63%}
+.metrics>div {position:relative}
+.metrics>div+div:after {content:"";position:absolute;left:-20%;top:3px;bottom:5px;width:1px;background:linear-gradient(transparent,#437082 38%,#437082 65%,transparent)}
+.metrics dt {display:flex;align-items:center;gap:9px;color:#b8cfde;font-size:14px}
+.metrics svg {width:18px;height:18px;color:#7ae4d1;stroke-width:1.7}
+.metrics>div:nth-child(3) svg {color:var(--warm)}
+.metrics dd {font-size:clamp(35px,3.1vw,52px);font-weight:530;line-height:1.1;letter-spacing:-.04em;margin-top:10px}
+.admin>.switcher {width:min(470px,100%);border-radius:13px;padding:4px;margin:26px 0 18px;background:#0d202d}
+.admin>.switcher button {height:38px;font-size:14px;gap:10px}
+.controlGrid {display:grid;grid-template-columns:minmax(0,1fr) clamp(335px,28vw,396px);gap:22px;align-items:start}
+.controlGrid.wide {display:block}
+.surface {border:1px solid #294250;border-radius:18px;overflow:hidden;background:linear-gradient(125deg,#112737,#0d1e2c);box-shadow:0 18px 48px #01091332}
+.adminPanel {min-width:0}
+.adminTools {padding:21px 24px;gap:12px}
+.adminTools .field {width:min(46%,336px);min-width:0}
+.management .adminTools select {min-height:40px;max-width:26%;width:auto;font-size:13px;margin:0;background-color:#0a1a27;padding:6px 12px;cursor:pointer}
+.adminTools .primary,.adminTools small {margin-left:auto;white-space:nowrap;flex:none;display:flex;align-items:center;gap:8px}
+.adminTools small svg {width:16px}
+.admin table {width:100%;text-align:left;table-layout:fixed}
+.admin th,.admin td {padding:18px 24px;border-block:1px solid var(--line);overflow-wrap:anywhere}
+.admin th {font-size:13px;color:#a4bdcc;background:#1a3242;padding-block:12px;font-weight:500}
+.admin td {height:75px;color:#dbe9f0}
+.admin td b {font-size:15px;font-weight:550;color:white;min-width:0}
+.admin tbody tr {transition:background-color .2s}
+.admin tbody tr:hover {background:#163444}
+.members th:first-child {width:39%}
+.members th:last-child,.members td:last-child {text-align:right}
+.state {display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#b1c6d4;white-space:nowrap}
+.state.on {color:#8bead7}
+.stateAction,.tableFoot button {margin-left:auto;background:#37516233;color:#c8dce7;font-size:13px;padding:6px 14px;border:1px solid #345366}
+.tableFoot {padding:14px 24px;color:var(--muted);font-size:13px}
+.tableFoot button:disabled {opacity:.4}
+.tableFoot button,.stateAction {transition:background-color .22s}
+.tableFoot button:hover:enabled,.stateAction:hover:enabled {background:#225557}
+.audit th:nth-child(1) {width:20%}
+.audit th:nth-child(2) {width:20%}
+.audit th:nth-child(3) {width:23%}
+.audit td small {display:block;margin-top:3px}
+.audit td:last-child {font-size:13px;color:#bbd1dd}
+.blank {text-align:center;font-size:14px;padding:30px}
+.feed {padding:23px 24px 6px}
+.feed h3,.modelList h3 {font-size:17px}
+.feed h3 svg,.modelList h3 svg {width:20px;color:var(--glow)}
+.feed .link {gap:3px}
+.feed .link svg {width:15px;transition:transform .24s}
+.feed .link:hover svg {transform:translate(2px,-2px)}
+.feed ol {margin-top:12px}
+.feed li {display:flex;gap:13px;position:relative;align-items:center;padding:14px 0}
+.feed li:not(:last-child):before {content:"";width:1px;background:#335564;position:absolute;top:calc(50% + 18px);bottom:calc(-50% + 18px);left:17px}
+.eventIcon {width:35px;height:35px;display:grid;place-items:center;border-radius:50%;color:#85e8d5;background:#1c3e45;flex:none}
+.eventIcon svg {width:17px;stroke-width:1.7}
+.eventIcon.exit {color:#f8ba82;background:#46352a}
+.feed li div {min-width:0;overflow-wrap:anywhere}
+.feed li b {display:block;font-size:14px;font-weight:550}
+.feed time {margin-left:auto;font-size:12px;color:#91aebf;white-space:nowrap}
+.modelList {padding:26px}
+.modelList p {margin:12px 0 22px;font-size:14px}
+.modelRow {width:100%;text-align:left;padding:20px 18px;border:1px solid #335463;border-radius:14px;margin:12px 0;gap:12px}
+.modelRow[aria-pressed=true] {background:#173b3e;color:#8df3df;opacity:1;border-color:#4e9387}
+.modelRow span {overflow-wrap:anywhere}
+.modelRow small {display:block;margin-top:4px}
+.modelIcon {display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#091e27;color:var(--accent)}
+.modelIcon svg {width:22px;height:22px}
+.saved {position:fixed;z-index:4;bottom:30px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;padding:12px 22px;background:#203f43;color:#bcfff1;border:1px solid #60b5a7;border-radius:12px;box-shadow:0 6px 24px #0007;white-space:nowrap}
+.saved svg {width:18px}
+@media(prefers-reduced-motion:no-preference) {
+  @keyframes stream {to{stroke-dashoffset:-100}}
+  .overview .current {animation:stream 9s linear 1}
+  .overview:hover .current {animation-iteration-count:infinite}
+  .overview:hover .flow {transform:translateY(-6px) scaleY(1.1)}
+  .overview .flow {transition:transform .9s var(--ease)}
+  .metrics dd,.adminPanel,.saved {animation:boardIn .32s var(--ease)}
+  .feed li {animation:sideIn .4s var(--ease)}
+}
+@media(max-width:1130px){
+  .admin {width:95vw}
+  .controlGrid {grid-template-columns:minmax(0,1fr) 306px;gap:14px}
+  .feed,.modelList {padding:18px}
+  .adminTools,.admin td,.admin th {padding-inline:15px}
+  .adminTools .field {width:38%}
+  .overview {padding:24px}
+  .metrics {width:68%}
+  .metrics>div+div:after {left:-12%}
+}
+@media(max-width:900px){
+  .controlGrid {grid-template-columns:minmax(0,1fr)}
+  .metrics {width:75%}
+  .heartPortal {right:0;width:29%}
+  .flow {width:44%}
+  .metrics dt {font-size:13px}
+  .adminTools small {display:none}
+}
+@media(max-width:660px){
+  .admin {margin-top:14px}
+  .overview {padding:17px 18px}
+  .heartPortal {top:0;right:-2px;width:36%;height:55%}
+  .metrics {width:100%;margin-top:43px}
+  .flow {height:60%;width:68%}
+  .metrics dd {font-size:29px}
+  .metrics svg {display:none}
+  .metrics>div+div {padding-left:10px}
+  .metrics>div+div:after {left:-4%}
+  .metrics dt {font-size:12px}
+  .overview .row {gap:2px}
+  .overview .row small {font-size:11px}
+  .admin>.switcher {margin:15px 0}
+  .admin>.switcher button {font-size:13px;gap:5px}
+  .adminTools {padding:12px 10px;gap:7px}
+  .management .adminTools select {padding:5px;font-size:12px;max-width:30%}
+  .adminTools .primary {padding:8px 9px;gap:5px;font-size:12px}
+  .adminTools .field {width:auto;flex:1;gap:4px;padding:0 7px}
+  .admin .members td,.admin .members th {padding:12px 8px;font-size:12px}
+  .admin .members td {height:62px}
+  .admin .members td b {font-size:13px}
+  .members th:first-child {width:31%}
+  .members th:last-child {width:24%}
+  .state,.stateAction {font-size:12px}
+  .stateAction {padding:6px 10px}
+  .accountAvatar {display:none}
+  .audit thead {display:none}
+  .audit tr {display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:14px 16px;border-top:1px solid var(--line)}
+  .admin .audit td {height:auto;padding:0;border:none;font-size:13px}
+  .audit td:first-child {grid-column:2;grid-row:1;text-align:right}
+  .audit td:last-child,.audit td:nth-child(3) {grid-column:1/-1}
+  .audit td small {display:inline;margin-left:8px}
+  .tableFoot {padding-inline:14px}
+  .modelList {padding:15px}
+  .modelRow {gap:6px;font-size:13px;padding:15px 10px}
+}
+@media(max-width:370px){
+  .overview .row small,.adminTools button svg,.admin>.switcher svg {display:none}
+  .admin .members td,.admin .members th {padding-inline:5px}
+}

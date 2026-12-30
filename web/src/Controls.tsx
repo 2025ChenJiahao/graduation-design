@@ -1,0 +1,50 @@
+import { useEffect, useRef, type ReactNode } from 'react'
+import { RefreshCw, X, type LucideIcon } from 'lucide-react'
+
+export type Choice = {title:string; icon?:LucideIcon; count?:number}
+
+export function Switcher({choices, selected, select, label}:{
+  choices:Choice[]; selected:number; select:(n:number)=>void; label:string
+}) {
+  return <div className="switcher" role="group" aria-label={label}>
+    <i aria-hidden style={{width:(100/choices.length)+'%',transform:'translateX('+selected*100+'%)'}}/>
+    {choices.map(({title,icon:Icon,count},index)=>
+      <button key={title} aria-pressed={index===selected} onClick={()=>select(index)}>
+        {Icon && <Icon/>}{title}{count!==undefined && <small>{count}</small>}
+      </button>)}
+  </div>
+}
+
+export function Refresh({busy,onClick,label}:{busy:boolean;onClick:()=>void;label:string}) {
+  return <button className="iconBtn refreshBtn" disabled={busy} aria-label={label} title={label}
+    onClick={e=>{
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        e.currentTarget.querySelector('svg')?.animate({transform:['rotate(0deg)','rotate(360deg)']},{duration:600,easing:'ease-out'})
+      onClick()
+    }}><RefreshCw/></button>
+}
+
+export function Modal({title,children,close,busy=false}:{title:string;children:ReactNode;close:()=>void;busy?:boolean}) {
+  const el=useRef<HTMLDialogElement>(null)
+  useEffect(()=>{
+    const dialog=el.current!
+    dialog.showModal()
+    return ()=>dialog.close()
+  },[])
+  return <dialog className="sheet" aria-label={title} ref={el} onCancel={event=>{event.preventDefault();if(!busy) close()}}>
+    <div className="row sheetHead"><h2 className="grow">{title}</h2><button className="iconBtn" disabled={busy} aria-label="关闭" onClick={close}><X/></button></div>
+    {children}
+  </dialog>
+}
+
+export function Confirm({title,action,children,close,accept,danger=false,busy=false}:{
+  title:string;action:string;children:ReactNode;close:()=>void;accept:()=>void;danger?:boolean;busy?:boolean
+}) {
+  return <Modal title={title} close={close} busy={busy}>
+    <div className="confirmBody">{children}</div>
+    <div className="row sheetFooter">
+      <button className="outlineButton" disabled={busy} onClick={close}>取消</button>
+      <button className={danger?'danger':'primary'} disabled={busy} onClick={accept}>{busy?'提交中…':action}</button>
+    </div>
+  </Modal>
+}

@@ -1,0 +1,118 @@
+<view class="page detail">
+  <view wx:if="{{row}}" class="identity">
+    <view class="row">
+      <text class="h2 truncate grow">{{row.name}}</text>
+      <text wx:if="{{row.demo}}" class="demo">合成验证病例</text>
+    </view>
+    <view class="row fine">
+      <text class="mono grow truncate"># {{row.id}}</text>
+      <text class="evaluation">{{row.evaluation}} · 仅供科研</text>
+    </view>
+  </view>
+  <view wx:if="{{error}}" class="notice spread">
+    <text class="grow wrap">{{error}}{{row ? '。下方为上次刷新内容。' : ''}}</text>
+    <button bindtap="refresh">重试</button>
+  </view>
+  <view wx:if="{{!row && loading}}" class="empty muted">正在读取病例…</view>
+  <block wx:if="{{row}}">
+    <view class="panel">
+      <view class="row">
+        <text class="badge {{row.status}}">{{row.statusName}}</text>
+        <text class="grow muted stage wrap">{{row.stage}}</text>
+        <text class="mono accent">{{row.progress}}%</text>
+      </view>
+      <view wx:if="{{row.busy}}" class="track"><view class="bar" style="width:{{row.progress}}%"></view></view>
+      <view wx:if="{{row.status === 'failed'}}" class="notice wrap">{{row.error || '分析失败'}}。请在工作站检查后重试。</view>
+      <view class="fine created">创建于 {{row.date}}<text wx:if="{{row.busy}}"> · {{error ? '自动刷新暂停' : '进度自动更新'}}</text></view>
+    </view>
+
+    <view class="row tabs">
+      <button class="grow {{tab === 'image' ? 'selected' : ''}}" bindtap="showTab" data-tab="image">切片预览</button>
+      <button class="grow {{tab === 'reports' ? 'selected' : ''}}" bindtap="showTab" data-tab="reports">报告版本 · {{row.reportCount}}</button>
+    </view>
+    <view hidden="{{tab !== 'image'}}">
+      <view wx:if="{{!volume}}" class="empty panel muted">
+        <view class="h2">暂无可预览切片</view>
+        <view class="space">{{row.busy ? '任务结束后将自动更新' : '请在工作站查看处理状态'}}</view>
+        <button bindtap="refresh">刷新病例</button>
+      </view>
+      <block wx:else>
+        <view class="panel viewer">
+          <view class="spread viewer-head">
+            <text>轴位 · CTA</text>
+            <text class="mono">第 {{index + 1}} / {{volume.depth}} 层</text>
+          </view>
+          <view class="frame" style="padding-top:{{volume.ratio}}%">
+            <image wx:for="{{frames}}" wx:key="ticket" class="plane" src="{{item.src}}" mode="scaleToFill" data-ticket="{{item.ticket}}" bindload="decoded" binderror="decodeFailed" aria-label="轴位切片"/>
+            <view wx:if="{{frameLoaded && showBoxes}}" class="plane">
+              <view wx:for="{{boxes}}" wx:key="key" class="box" style="{{item.style}}"><text>{{index + 1}}</text></view>
+            </view>
+            <view wx:if="{{!frameLoaded}}" class="plane center wait">
+              <block wx:if="{{imageError}}">
+                <text>{{imageError}}</text>
+                <button bindtap="retrySlice">重新加载</button>
+              </block>
+              <text wx:else>正在加载切片…</text>
+            </view>
+            <text class="stamp">{{row.demo ? '合成验证病例' : '科研预览'}} · {{row.evaluation}}</text>
+          </view>
+          <view class="row controls">
+            <button bindtap="step" data-step="-1" disabled="{{index === 0}}">上一层</button>
+            <slider wx:if="{{volume.depth > 1}}" class="grow" min="0" max="{{volume.depth - 1}}" value="{{index}}" step="1" activeColor="#69dfbf" backgroundColor="#48626a" block-color="#ffffff" block-size="18" bindchange="slide"/>
+            <text wx:else class="grow fine">单层</text>
+            <button bindtap="step" data-step="1" disabled="{{index === volume.depth - 1}}">下一层</button>
+          </view>
+        </view>
+        <view class="row markers">
+          <button bindtap="jump" data-index="{{volume.center}}">中心层</button>
+          <scroll-view wx:if="{{volume.marked.length}}" class="grow chips" scroll-x>
+            <button wx:for="{{volume.marked}}" wx:key="*this" class="{{index === item ? 'here' : ''}}" bindtap="jump" data-index="{{item}}">标框层 {{item + 1}}</button>
+          </scroll-view>
+        </view>
+        <view class="panel findings">
+          <view class="spread">
+            <text class="h2">{{row.demo ? '示例标注' : '本层标注'}}</text>
+            <label class="row muted">显示标框<switch checked="{{showBoxes}}" bindchange="toggleBoxes" color="#007566"/></label>
+          </view>
+          <view wx:if="{{!row.evaluated}}" class="notice">未进行模型评估，不能据此判断有无病变。{{row.demo ? '标框仅供演示。' : ''}}</view>
+          <block wx:if="{{frameLoaded}}">
+            <view wx:for="{{boxes}}" wx:key="key" class="row annotation">
+              <text class="number">{{index + 1}}</text>
+              <text class="grow wrap">{{item.label}}</text>
+              <text wx:if="{{row.evaluated}}" class="mono accent">{{item.confidence}}</text>
+              <text wx:elif="{{row.demo}}" class="fine">示例框</text>
+            </view>
+            <view wx:if="{{row.evaluated && !boxes.length}}" class="space muted">当前层无标框，仅表示此层的标注状态。</view>
+          </block>
+          <view class="parameters muted">
+            <view>图像尺寸　{{volume.size}} px · {{volume.depth}} 层</view>
+            <view>体素间距　{{volume.spacing}} mm</view>
+            <view wx:if="{{row.evaluated && row.model}}" class="wrap">评估模型　{{row.model}}</view>
+          </view>
+        </view>
+      </block>
+    </view>
+    <view hidden="{{tab !== 'reports'}}">
+      <view wx:if="{{!report}}" class="panel empty">
+        <view class="h2">暂无报告版本</view>
+        <view class="muted space">工作站保存报告后，可在此查阅</view>
+        <button bindtap="refresh">刷新病例</button>
+      </view>
+      <view wx:else class="panel">
+        <view class="spread">
+          <text class="h2">{{reportIndex === 0 ? '最新版本' : '历史版本'}}</text>
+          <text class="muted">共 {{row.reportCount}} 版</text>
+        </view>
+        <picker mode="selector" range="{{captions}}" value="{{reportIndex}}" bindchange="chooseReport">
+          <view class="row picker">
+            <text class="grow mono">{{report.caption}}</text>
+            <text wx:if="{{row.reportCount > 1}}">切换</text><view class="arrow"></view>
+          </view>
+        </picker>
+        <view wx:if="{{!row.evaluated}}" class="notice">本病例未进行模型评估。报告内容来自工作站保存的版本。</view>
+        <view class="content wrap">{{report.content}}</view>
+      </view>
+    </view>
+    <view class="footer">脉图 ArteryLab · 仅供科研，不用于临床诊断</view>
+  </block>
+</view>

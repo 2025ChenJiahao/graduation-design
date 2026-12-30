@@ -1,0 +1,197 @@
+/* Product language: graphite instruments, porcelain work surfaces, one botanical accent. */
+:root {--ink:#202c2b;--paper:#f5f5f1;--porcelain:#fff;--herb:#35634f}
+.shell {--accent:#557b6b;--glow:#a9c7b4;--warm:#d1a36c;--line:#343d40;--surface:#20282b;--deep:#171e21;--muted:#a3aaa9;background:#171e21;color:#e8ecea}
+.shell header {background:#181e20;border-bottom:1px solid #3a4242;height:64px}
+.shell header .brand svg {color:#b6c7b8}
+.shell header strong {border-color:#424a49;color:#c5cdca}
+.shell .primary {background:#a9c7b4;color:#1c3429;border:1px solid #a9c7b4;box-shadow:none;border-radius:8px}
+.shell .primary:hover:enabled {background:#c6dacd;box-shadow:none;color:#1c3429}
+.shell .outlineButton {background:#252e2f;border-color:#515f5c}
+.shell .caseNav {background:#20292c;border-color:#3e4747}
+.shell .case[aria-pressed=true] {background:#35443e;border-color:#66816c;box-shadow:none;color:#fff}
+.shell .field {background:#20292c;border-color:#47504f}
+.shell .dot {box-shadow:none}
+.shell .studioTile {background-color:#2a3635;border-color:#52625a}
+.shell .surface {box-shadow:none}
+.moduleNav {flex:none;display:flex;gap:5px;padding:8px max(18px,2vw);background:#242d2e;border-bottom:1px solid #3a4543;overflow-x:auto;scrollbar-width:thin}
+.moduleNav button {height:40px;padding:0 18px;white-space:nowrap;color:#bac5bf;font-size:13px;border-radius:6px;gap:8px}
+.moduleNav button[aria-current=page]{color:#f5f8f4;background:#43554b;font-weight:650}
+.moduleNav button svg {width:16px}
+.moduleNav button:hover{background:#394842;color:white}
+.hub {--muted:#626e67;--accent:#35634f;--line:#e0e4dc;--glow:#35634f;--warm:#8f5c35;color:var(--ink);background:var(--paper);flex:1;overflow:auto;min-height:0;padding:clamp(22px,3vw,48px) max(22px,calc((100vw - 1220px)/2));display:flex;flex-direction:column;gap:24px}
+.hub h1{font-size:clamp(29px,3vw,44px);font-weight:620;letter-spacing:-.05em;margin:0 0 8px}
+.hubHeading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hubHeading p{font-size:14px;margin:0}
+.hub .primary{background:#355e4d;color:white;border:0;min-height:42px}
+.hub .primary:hover:enabled{background:#234a38;color:white}
+.hub .refreshBtn {color:#52635a}
+.hubHero {background:#e3e5dd;display:grid;grid-template-columns:1.05fr 1fr;min-height:310px;border-radius:18px;overflow:hidden;position:relative}
+.hubHero>div{padding:clamp(24px,4vw,55px);z-index:1;align-self:center}
+.hubKicker{font-size:12px;font-weight:600;letter-spacing:.07em;color:#617065!important;margin-bottom:22px}
+.hubHero h2 {font-family:var(--font-display);font-size:clamp(34px,5vw,65px);line-height:1.16;font-weight:760;letter-spacing:.04em;color:#263c33}
+.hubHero p:not(.hubKicker){max-width:330px;margin:16px 0 20px;color:#516056}
+.hubHeroButton {background:#273d33;color:white;padding:12px 18px;border-radius:8px;min-height:42px}
+.hubHeroButton:hover{background:#3c5c4a!important;color:white!important}
+.atlasHero {position:relative;overflow:hidden;align-self:stretch;min-height:280px;border-radius:0}
+.atlasHero img{width:100%;height:100%;max-height:365px;object-fit:contain;mix-blend-mode:multiply}
+.atlasHero span {position:absolute;bottom:22px;right:25px;display:flex;align-items:center;gap:8px;color:#35483c;font-weight:600}
+.hubMetrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid #d9ded5;padding:17px 0}
+.hubMetrics button{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:16px;border-radius:0;text-align:left;padding:8px 22px;border-right:1px solid #d9ded5}
+.hubMetrics button:first-child{padding-left:4px}.hubMetrics button:last-child{border-right:0}
+.hubMetrics button span{display:flex;align-items:center;justify-content:space-between;color:#627064;font-size:13px}
+.hubMetrics button svg{width:13px}.hubMetrics b{font:500 46px/1 var(--font-instrument);letter-spacing:-.04em;color:#283b32}
+.hubSection{background:white;border:1px solid #e1e5dd;border-radius:13px;overflow:hidden}
+.hubSection>.row,.hubReportList>h2{padding:20px 24px}
+.hubSection h2{font-size:19px;font-weight:650;letter-spacing:-.025em}
+.hubLink{display:flex;align-items:center;gap:7px;color:#35634f;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
+.hubLink svg{width:15px;height:15px}
+.hubTableWrap{overflow:auto}
+.hubTable{width:100%;border-collapse:collapse;text-align:left;min-width:570px}
+.hubTable th,.hubTable td{padding:16px 24px;border-top:1px solid #e3e7df;vertical-align:middle}
+.hubTable th{background:#f5f6f3;font-size:12px;font-weight:550;color:#65726a}
+.hubTable td{font-size:13px;color:#37443c}
+.hubTable td b{display:block;font-size:14px;min-width:100px}
+.hubTable td small{display:block;margin-top:4px;color:#78857b}
+.hubState{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.hubState i{width:7px;height:7px;border-radius:50%;background:#8b9990}
+.hubState.done i{background:#508367}.hubState.running i,.hubState.queued i{background:#b78439}.hubState.failed i{background:#b14d43}
+.hubFilters{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:18px 24px}
+.hub .field{background:#f7f8f5;border-color:#d6ddd4;color:#66726a;min-width:170px;flex:1}
+.hub .field input{color:#293830}
+.hub select{background:#fff;border-color:#d6ddd4;color:#45574c;min-height:40px}
+.hubBlank{padding:35px;text-align:center}.hubTaskSummary{padding:10px 24px;display:flex;align-items:center;gap:8px;color:#647066;background:#edf1ea}.hubTaskSummary svg{width:16px}
+.hub progress{accent-color:#508367;width:85px;height:8px}
+.taskError{max-width:210px;overflow-wrap:anywhere;color:#a0534c!important}
+.hubReportLayout{display:grid;grid-template-columns:minmax(240px,1fr) 2fr;gap:20px;align-items:start}
+.hubReportItem{width:100%;padding:17px 24px;border-radius:0;border-top:1px solid #e3e7df;text-align:left;justify-content:space-between}
+.hubReportItem[aria-pressed=true]{background:#e9eee6}.hubReportItem small{display:block;margin-top:5px}
+.hubReportDetail .review{color:#263c33;background:white;border-top:1px solid #e1e5dd;padding:24px}
+.hubReportDetail .review textarea,.hubReportDetail .report,.hubReportDetail .result{color:#263c33;background:#f4f6f2;border-color:#dce4da}
+.hubReportDetail .hint{background:#e6ede4;color:#365b46}.hubReportDetail .review small{color:#687b6c}
+.atlasIntro {background:#e6e9e1;display:grid;grid-template-columns:1fr 1fr;border-radius:16px;overflow:hidden;align-items:center}
+.atlasIntro>div{padding:40px}.atlasIntro h2{font-family:var(--font-display);font-size:clamp(24px,3vw,38px);margin-bottom:15px}.atlasIntro p{margin-bottom:20px}.atlasIntro img{width:100%;height:290px;object-fit:contain;mix-blend-mode:multiply}
+.atlasGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.atlasGrid article{background:white;border:1px solid #dfe4da;border-radius:15px;overflow:hidden}
+.atlasGrid img{width:100%;height:240px;object-fit:contain;background:#f0f1eb}
+.atlasGrid article>div{padding:22px}
+.atlasGrid h2{margin:6px 0 10px;font-size:23px}.atlasGrid p{margin-bottom:20px}.atlasGrid small{font-size:12px}
+.hubFooter{margin-top:auto;color:#77857b;font-size:11px;padding:12px 0}
+.management{background:#202728}.management .overview{background:#283a34;border:0;box-shadow:none}.management .overview:before,.management .flow,.heartPortal:after{display:none}
+.management .surface{background:#242e2e;border:1px solid #46524d}.management .admin th{background:#303e38}.management .admin tbody tr:hover{background:#35433d}.management .feed .eventIcon{background:#3c5145;color:#bdd4c5}
+.management .admin>.switcher{background:#26312e;width:min(680px,100%)}
+.monitor {padding:24px;display:grid;gap:24px}.monitor h2{font-size:20px}.monitorGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.monitorGrid>div{padding:18px;border:1px solid #46544c;border-radius:8px}.monitorGrid b{display:block;font:500 33px var(--font-instrument);margin-top:12px}.monitor p{color:#b9c7bd}
+.cover{background:#21322c!important}.cover::before{background:linear-gradient(90deg,#21322c,transparent 24%,transparent 76%,#21322c),linear-gradient(#21322c,transparent 16%,transparent 84%,#21322c)}
+.access{background:#f8f8f5}.access .primary{background:#355e4d}.access .demo button:hover{border-color:#698c75;background:#f0f4eb}
+@media(max-width:900px){.hub{padding:24px 18px;overflow:visible}.moduleNav{padding:6px 8px}.moduleNav button{padding:0 12px}.hubHero{grid-template-columns:1fr 1fr}.hubReportLayout{grid-template-columns:1fr}.hubReportList{max-height:320px;overflow:auto}.atlasGrid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.hubHeading{align-items:flex-start;flex-wrap:wrap}.hubHero,.atlasIntro{grid-template-columns:1fr}.atlasHero{min-height:180px}.atlasHero img{height:220px}.hubMetrics{grid-template-columns:1fr 1fr;gap:12px}.hubMetrics button:nth-child(2){border-right:0}.hubMetrics button{padding:8px 12px}.hubMetrics b{font-size:38px}.hubSection>.row,.hubReportList>h2{padding:15px}.hubFilters{padding:15px}.atlasGrid{grid-template-columns:1fr}.atlasIntro>div{padding:25px}.atlasIntro img{height:220px}.monitorGrid{grid-template-columns:1fr}}
+@media print{.moduleNav,.hubHeading,.hubReportList,.hubFooter,.hubReportDetail>.row{display:none!important}.hub,.hubReportLayout,.hubReportDetail{display:block;overflow:visible;background:white;color:black;border:0;padding:0}}
+
+/* A gallery rather than a neon dashboard. The anatomy gets the colour. */
+.login {background:#f8f8f5;color:#293930}
+.login:before {display:none}
+.cover {color:#f7f4ea;background:#253831!important}
+.cover .brand svg {color:#b9cfbd;filter:none}
+.cover .orbit,.cover .orbit:before,.cover .orbit:after {display:none}
+.cover .specimen {inset:8% 0 13%;background-image:url('/atlas/heart.webp')}
+.cover .specimen.live {background:none}
+.cover .coverCaption h1 {font-size:clamp(30px,4vw,60px);font-weight:650;letter-spacing:.02em}
+.cover .coverCaption p{color:#c0cec2}
+.cover .modelControls{background:#293d35;border:1px solid #607364;backdrop-filter:none}
+.cover .modelControls button{color:#dce7dc}
+.access {padding:45px 35px 78px;display:grid}
+.access form {background:transparent;border:0;box-shadow:none;backdrop-filter:none;padding:0;width:min(100%,365px);color:#26392e;border-radius:0}
+.access h2{font-size:36px;letter-spacing:-.045em;font-family:var(--font-reading);font-weight:650}
+.access p,.access footer{color:#728176;padding-right:0}
+.access label{color:#3a4d41}
+.access .field{background:#fff;border:1px solid #d2dbd0;color:#687a6b}
+.access .field input{color:#26382d}
+.access .field input::placeholder{color:#87978b}
+.access .rule{color:#6e7b70}.access .rule:before,.access .rule:after{background:#d9dfd6}
+.access .demo button{background:transparent;border:1px solid #cfd8ce;color:#355945}
+.access .primary{color:white;background:#355e4d;border:0;box-shadow:none}.access .primary:hover:enabled{background:#263f32;color:white}
+.access .error{background:#f5e4df;color:#97473d}
+.modelStage{height:min(440px,60vh);position:relative;background:#e9ebe4;border-radius:12px;overflow:hidden;color:#263a30}
+.modelCanvas{position:absolute;inset:0 0 44px;cursor:grab;touch-action:none}
+.modelNotice{position:absolute;top:40%;inset-inline:10px;text-align:center;color:#455c4e;pointer-events:none}
+.modelFooter{position:absolute;bottom:9px;left:14px;right:14px;display:flex;align-items:center;justify-content:space-between}
+.modelFooter small{color:#65766a}.modelFooter .outlineButton{background:#fafbf7;border:1px solid #c4d1c5;color:#415c4b;min-height:33px;padding:5px 9px}
+.atlasGrid article button{color:#355c49}
+.atlasGrid img{transition:transform .65s cubic-bezier(.2,.7,.2,1)}
+.atlasGrid article:hover img{transform:scale(1.035)}
+.hubHero .atlasHero img{transition:transform .8s cubic-bezier(.2,.65,.25,1)}.hubHero .atlasHero:hover img{transform:scale(1.065) rotate(-1deg)}
+.hubHero .atlasHero img{transform-origin:center}
+.hub .hubHeading,.hub .hubHero,.hub .hubSection,.hub .atlasIntro,.hub .atlasGrid{animation:quietEnter .52s cubic-bezier(.2,.72,.25,1) both}
+.hub .hubMetrics{animation:quietEnter .55s .08s cubic-bezier(.2,.72,.25,1) both}
+.hub .hubSection{animation-delay:.09s}
+@keyframes quietEnter{from{opacity:0;transform:translateY(11px)}to{opacity:1;transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){.hub *{animation:none!important;transition:none!important}}
+@media(max-width:880px){.login{background:#f8f8f5}.cover{min-height:420px}.cover .coverCaption h1{font-size:30px}.access{padding:30px 26px 70px}}
+@media(max-width:600px){.cover{min-height:360px}.cover .specimen{inset:5% 1% 12%}.access{min-height:430px}.modelStage{height:340px}}
+
+
+.hub > * {flex-shrink:0}
+.hubHero{min-height:340px;grid-template-columns:1.12fr 1fr}
+.hubHero h2{font-size:clamp(34px,4.4vw,59px)}
+.hubHero>div{padding:clamp(24px,3vw,44px)}
+.atlasHero img {height:100%;max-height:340px;object-fit:contain;transform:perspective(650px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg))}
+.hubHero .atlasHero:hover img{transform:perspective(650px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) scale(1.025)}
+.atlasGrid article>div .hubLink{margin-top:7px;display:inline-flex;margin-right:14px}
+.access .demo svg{color:#5a7868}
+.shell header .brand svg{filter:none}
+.shell .identity>span,.accountAvatar{background:#394942;border-color:#536c5d;color:#bcd2c0}
+.shell .iconBtn.add{background:#43564b;border-color:#688172;color:#d4e4d8}
+.shell .caseNav .navTitle h3 svg{color:#9bb9a4}
+.shell .caseNav .switcher,.shell .modeBar .switcher{background:#222b2c}
+.shell .switcher i:before{background:#414e47;box-shadow:none}
+@media(max-width:600px){.hubHero{grid-template-columns:1fr;min-height:auto}.hubHero>div{padding:25px}.atlasHero img{height:220px}.hubMetrics button span{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.atlasHero img,.hubHero .atlasHero:hover img{transform:none!important}}
+
+
+.clinical .panel,.clinical .viewer {background:#222a2b;box-shadow:none;border-color:#404947;border-radius:13px}
+.clinical .stage{background:#080b0c}
+.clinical .switcher{background:#232e2c;border:1px solid #45534b}
+.shell .switcher button[aria-pressed=true]{color:#dae8dd}
+.shell .switcher i:before{background:#43554a;box-shadow:none}
+.shell .studioTile{background:#293c32;border-color:#566b5c}
+.shell .studioTile:after{background-image:url('/atlas/heart.webp');filter:none;opacity:.95}
+.clinical .preview{background:#243831;border:1px solid #52695a;box-shadow:none}
+.clinical .preview:before{display:none}.clinical .preview canvas{filter:none}
+.clinical .preview>.row{color:#c1d2c6;text-shadow:none}
+.clinical .tools button[aria-pressed=true],.floatBar button[aria-pressed=true]{background:#425a49;color:#e0eee3}
+.clinical .ruler .rail i{background:#a0c0a7}.clinical .ruler input::-webkit-slider-thumb{background:#d8e6d7;border-color:#74967d;box-shadow:none}
+.shell .sheet,.studio{background:#263331;border:1px solid #52675b;box-shadow:0 20px 70px #0c15126b}
+.shell .sheet .link{color:#b7d8c0;display:inline-block;margin-top:12px}
+.shell .sheet>p{color:#b6c7bc;margin:9px 0 12px}
+.shell .link{color:#a9c9b5}.hub .link{color:#355e4d}
+.management .adminTools select{background:#283831;border-color:#526457}
+.management .metrics dt,.management .metrics svg,.management .state.on{color:#b5c8b9}
+.management .metrics>div+div:after{background:#53695b}
+.management .heartPortal .miniHeart{filter:none}.management .heartPortal:hover .miniHeart{filter:none}
+
+
+/* The atlas is an editorial exhibition, not three interchangeable cards. */
+.atlasIntro{min-height:320px;border-radius:14px;background:#dfe4da}
+.atlasIntro img{height:330px;object-fit:contain;max-height:none}
+.atlasIntro>div{padding:clamp(28px,4vw,60px)}
+.atlasIntro h2{font-size:clamp(28px,4vw,48px);line-height:1.35}
+.atlasGrid{display:flex;flex-direction:column;gap:30px}
+.atlasGrid article{display:grid;grid-template-columns:1.15fr 1fr;border:0;background:#eeefe9;border-radius:14px;min-height:345px;align-items:stretch}
+.atlasGrid article:nth-child(2){grid-template-columns:1fr 1.15fr;background:#ebe3db}
+.atlasGrid article:nth-child(2) img{grid-column:2;grid-row:1;background:#ebe3db}
+.atlasGrid article:nth-child(2)>div{grid-column:1;grid-row:1}
+.atlasGrid article:nth-child(3){background:#e5e9e1}
+.atlasGrid article:nth-child(3) img{background:#e5e9e1}
+.atlasGrid article img {background:#eeefe9;height:350px;object-fit:contain;mix-blend-mode:multiply;align-self:center}
+.atlasGrid article>div{padding:clamp(26px,4vw,55px);align-self:center}
+.atlasGrid small{color:#69786e;letter-spacing:.07em;font-weight:600}
+.atlasGrid h2{font-family:var(--font-display);font-weight:680;font-size:clamp(27px,3.5vw,44px);margin:12px 0 20px}
+.atlasGrid p{font-size:15px;max-width:340px;line-height:1.9}
+.atlasGrid article button,.atlasGrid article a{min-height:40px;border-bottom:1px solid #9dab9d;border-radius:0;justify-content:flex-start}
+@supports (animation-timeline:view()) { @media(prefers-reduced-motion:no-preference){
+  .atlasGrid article img{animation:exhibitReveal linear both;animation-timeline:view();animation-range:entry 0% cover 28%}
+  @keyframes exhibitReveal{from{opacity:.55;translate:0 28px;scale:.97}to{opacity:1;translate:0 0;scale:1}}
+}}
+@media(max-width:600px){.atlasIntro img{height:240px}.atlasGrid{gap:18px}.atlasGrid article,.atlasGrid article:nth-child(2){grid-template-columns:1fr;min-height:0}.atlasGrid article img,.atlasGrid article:nth-child(2) img{grid-column:1;grid-row:1;height:250px}.atlasGrid article>div,.atlasGrid article:nth-child(2)>div{grid-column:1;grid-row:2;padding:25px}.atlasGrid h2{margin:8px 0 10px}}
+
+.moduleNav button{flex:none;min-width:max-content}
+@media(max-width:600px){.moduleNav{scroll-snap-type:x proximity}.moduleNav button{scroll-snap-align:start;padding:0 13px}.moduleNav button svg{width:15px}.hubHeading .row{width:100%}.hubHero .atlasHero span{bottom:12px}}

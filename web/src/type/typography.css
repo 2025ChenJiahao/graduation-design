@@ -1,0 +1,98 @@
+/* Type system: editorial headlines, quiet reading text, instrument figures.
+   ArteryLab Text / Editorial are local OFL font subsets; see OFL-Noto.txt. */
+@font-face {
+  font-family: "ArteryLab Text";
+  src: url("./ArteryLabText.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ArteryLab Editorial";
+  src: url("./ArteryLabEditorial.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+}
+:root {
+  --font-reading: "Instrument Sans", "ArteryLab Text", "Noto Sans SC", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+  --font-display: "ArteryLab Editorial", "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --font-instrument: "DIN Next LT Pro Medium", "Bahnschrift", "Instrument Sans", "ArteryLab Text", "Noto Sans SC", sans-serif;
+  font-family: var(--font-reading);
+  font-optical-sizing: auto;
+  font-weight: 430;
+  font-synthesis: none;
+}
+button,input,select,textarea {font-family:inherit}
+button {font-weight:550}
+small {font-weight:420}
+.brand b,.cover .brand b,header .brand b {
+  font-family:var(--font-display);
+  font-weight:850;
+  letter-spacing:.055em;
+  line-height:1.25;
+}
+.brand span,.cover .brand span,header .brand span {
+  font-family:"Instrument Sans",var(--font-reading);
+  font-weight:680;
+  letter-spacing:-.065em;
+  line-height:1.1;
+}
+.cover h1,.access h2,.layers h2,.overview h1 {
+  font-family:var(--font-display);
+  font-weight:690;
+  letter-spacing:.035em;
+  line-height:1.28;
+}
+.cover h1 {
+  font-size:clamp(30px,3.1vw,50px);
+  margin-bottom:8px;
+  color:#ecf6f5;
+}
+.cover p {font-weight:420;letter-spacing:.12em}
+.access h2 {font-size:clamp(28px,2.5vw,34px)}
+.access p {font-weight:420;letter-spacing:.02em}
+.access label,.enter,.demo button {font-weight:550}
+.overview h1 {font-size:clamp(23px,2.15vw,34px)}
+.layers h2 {font-weight:680;letter-spacing:.025em}
+header strong {font-weight:540;letter-spacing:.08em}
+.shell :where(h2,h3,h4) {font-weight:620;letter-spacing:.025em}
+.studyName h2 {font-size:21px;font-weight:670;letter-spacing:.012em}
+.navTitle h3,.review h3,.feed h3,.modelList h3 {font-weight:630;letter-spacing:.025em}
+.caseInfo b,.admin td b,.feed li b {font-weight:570}
+.switcher button,.caseNav .switcher button {font-weight:520}
+.metrics dd,.slider b,.statusLine b,.overlay.topRight,.meta dd,.layers output,.mark b,.feed time,.audit td:first-child {
+  font-family:var(--font-instrument);
+  font-variant-numeric:tabular-nums lining-nums;
+  font-feature-settings:"tnum" 1,"lnum" 1;
+}
+.metrics dd {
+  font-size:clamp(39px,3.6vw,58px);
+  font-weight:500;
+  line-height:1;
+  letter-spacing:-.045em;
+}
+.metrics dt,.meta dt {font-weight:450}
+.slider b {font-weight:620;letter-spacing:.015em}
+.overlay,.tools,.slider,.meta,.admin th,.feed time {font-weight:450}
+.meta dd {letter-spacing:.015em}
+@media(max-width:880px) {
+  .coverCaption h1 {font-size:21px;max-width:6em;line-height:1.36}
+  .cover .brand b {font-size:19px}
+  .access h2 {font-size:25px}
+}
+@media(max-width:660px) {
+  .overview h1 {font-size:22px;letter-spacing:.025em}
+  .metrics dd {font-size:31px}
+  .studyName h2 {font-size:18px;letter-spacing:0}
+}
+@media(max-width:380px) {
+  .coverCaption h1 {font-size:19px}
+  .overview h1 {font-size:21px}
+  .metrics dd {font-size:28px}
+  .studyName h2 {font-size:17px}
+  .shell .navTitle h3 {letter-spacing:0}
+}
+@media print {
+  .report {font-family:var(--font-reading);color:#000}
+}

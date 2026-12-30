@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+:root {
+  font-family: "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+  font-size: 14px;
+  color: #182f37;
+  background: #f2f6f6;
+  --accent: #087a70;
+  --edge: #dbe5e6;
+  --muted: #657b82;
+}
+button, .row, .brand, .field, header, .identity, .tabs, .studyHead, .tools, .slider, .floatBar, h4 { display:flex; align-items:center; gap:10px }
+button { cursor:pointer; justify-content:center; font-weight:550; border-radius:8px; transition:background .16s,color .16s }
+button svg,.field svg,.tools svg,h4 svg { width:18px;height:18px;flex-shrink:0;stroke-width:1.8 }
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible {outline:2px solid #40bcac; outline-offset:2px}
+button:disabled {opacity:.55;cursor:default}
+button:enabled:hover { color:var(--accent) }
+small {color:var(--muted);font-size:12px;font-weight:400}
+h2 {font-size:20px;font-weight:650}
+h3 {font-size:16px;font-weight:650}
+h3 span {font-size:13px;color:var(--muted);margin-left:4px}
+h4 {font-size:14px;margin:28px 0 14px;font-weight:600}
+p {line-height:1.75;color:var(--muted)}
+.primary,.outlineButton {font-weight:600;min-height:39px;padding:8px 17px}
+.primary,.add {background:var(--accent);color:white}
+.primary:enabled:hover,.add:enabled:hover {background:#00645a;color:white}
+.outlineButton,.demo button {border:1px solid #cddbdc;background:white}
+.outlineButton:enabled:hover,.demo button:enabled:hover {background:#effbf8;border-color:#57b7ae}
+.error {color:#a32f24;background:#fff1ed;padding:12px;border-radius:6px;margin:10px 0;overflow-wrap:anywhere}
+.link {color:var(--accent);font-size:13px}
+.brand {gap:10px;white-space:nowrap;line-height:1}
+.brand b {font-size:23px;letter-spacing:.06em}
+.brand span {font-size:20px;letter-spacing:-.045em;font-weight:600}
+.brand svg {color:var(--accent)}
+.login {display:grid;grid-template-columns:55fr 45fr;min-height:100dvh;background:white}
+.cover {
+  position:relative;color:white;display:flex;justify-content:space-between;flex-direction:column;
+  padding:clamp(32px,4.6vw,86px);
+}
+.cover::before {position:absolute;inset:0;content:"";background:linear-gradient(90deg,#001417,transparent 14%,transparent 86%,#001417),linear-gradient(#001417,transparent 13%,transparent 87%,#001417);pointer-events:none}
+.cover>* {position:relative}
+.cover .brand svg {color:#7ce0cf}
+.coverCaption span {color:#87decd;letter-spacing:.08em;font-size:14px}
+.cover h1 {font-size:clamp(25px,2.7vw,46px);font-weight:620;letter-spacing:.035em;margin:5px 0 10px}
+.cover p {color:#c5dcd9;letter-spacing:.04em}
+.access {position:relative;display:grid;place-items:center;padding:74px 28px 86px}
+.access form {width:min(100%,374px)}
+.access h2 {font-size:30px;letter-spacing:.035em}
+.access p {font-size:15px;margin:8px 0 34px}
+.access footer {position:absolute;bottom:30px;font-size:12px;color:var(--muted)}
+.mobileBrand {display:none}
+label {display:block;font-weight:550;margin:21px 0 9px}
+.field,dialog input:not([type=checkbox]),.admin input,select,textarea {
+  background:white;border-radius:8px;border:1px solid #cfdcde;
+  color:#233942;min-height:42px;padding:10px 14px;font-weight:400;
+}
+.field {color:#788e93;margin-top:8px;height:48px;gap:12px}
+.field input {min-width:0;flex:1;outline:none;color:#16353d}
+.field:focus-within {box-shadow:0 0 0 3px #ccefe97a;border-color:#249e8e}
+.field button {padding:5px}
+.enter {height:49px;font-size:16px;margin-top:28px;width:100%}
+.rule {display:flex;align-items:center;gap:18px;color:var(--muted);font-size:13px;margin:30px 0 18px}
+.rule::before,.rule::after {content:"";height:1px;background:#e0e7e7;flex:1}
+.demo {display:flex;gap:12px}
+.demo button {height:44px;flex:1}
+.demo svg {color:var(--accent)}
+dialog {margin:auto;color:inherit}
+@media(max-width:880px){
+  .brand span {display:none}
+  .coverCaption span,.cover p {display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

@@ -1,0 +1,5 @@
+{
+  "devDependencies": {
+    "miniprogram-compiler": "^0.2.3"
+  }
+}
