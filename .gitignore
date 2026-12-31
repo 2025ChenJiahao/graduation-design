@@ -40,3 +40,12 @@ project.private.config.json
 paper/.qa/
 .taste-skill/
 *.blend1
+
+# Private academic drafts, recordings and secret keys
+paper/04-*
+paper/八份原模板初稿/
+paper/*.zip
+release/*完整演示.mp4
+release/*演示时间轴.txt
+*.pem
+*.key

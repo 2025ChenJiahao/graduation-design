@@ -1,0 +1,207 @@
+/* ArteryLab: a quiet precision instrument. Chrome recedes; image and evidence rule.
+   Sources: Linear 2026 UI refresh, Apple HIG Motion, MotionSites motion catalog.
+   Color is mineral, not luminous. Depth is reserved for focus and physical surfaces. */
+:root{
+  --ui-silk:cubic-bezier(.22,.78,.24,1);
+  --ui-border:#d8ded8;
+  --ui-surface:#fbfaf6;
+  --ui-shadow:0 2px 6px #263e2b08,0 1px 2px #263e2b05;
+}
+.brandMark{display:block;flex:none;width:36px;height:36px;border-radius:10px;box-shadow:0 1px 2px #071e1933}
+.login .brandMark{width:42px;height:42px;border:1px solid #a5c6b16b;border-radius:12px}
+.brand b{letter-spacing:.015em}
+.brand span{font-weight:550;font-size:18px;letter-spacing:-.045em}
+.login .cover .brand{gap:10px}
+.login .cover .brand span{margin-left:3px}
+.login .coverCaption h1{letter-spacing:-.05em}
+/* Main workspace: softer dividers, muted nav and a stable top bar. */
+.clinical header,.clinical:has(.readerShell) header{background:#fffdf9;color:#283c38;border-color:#d6ded8;box-shadow:0 1px 2px #172d2807}
+.clinical header strong,.clinical header .lab,.clinical header button,.clinical header .identity,.clinical header .identity b{color:#314944;border-color:#d6ded8}
+.clinical header .identity>span{background:#e5efea;color:#235b56;border-color:#c6dbd1}
+.clinical header .lab{font-size:11px}
+.clinical .rail{background:#e8ebe5;border:0;border-right:1px solid #d6ddd5;padding:22px 13px;gap:3px}
+.clinical .rail small{color:#6a7870;font-size:10px;letter-spacing:.09em;padding:10px 12px 8px}
+.clinical .rail small:not(:first-child){border-top:1px solid #d6ddd5;margin-top:14px;padding-top:18px}
+.clinical .rail button{position:relative;color:#4d6159;border:1px solid transparent;min-height:42px;border-radius:8px;font-weight:520;padding:0 13px;gap:10px}
+.clinical .rail button svg{stroke-width:1.65;width:17px}
+.clinical .rail button:hover{color:#235b56;background:#f3f5ef}
+.clinical .rail button[aria-current=page]{background:#fcfcf8;color:#235b56;border-color:#d7e1d7;box-shadow:var(--ui-shadow);font-weight:650}
+.clinical .rail button[aria-current=page]:after{width:3px;height:17px;left:-1px;right:auto;background:#235b56;border-radius:3px}
+.clinical .rail button[aria-current=page] svg{stroke-width:2}
+.readerShell .readerNav{padding:7px clamp(10px,2vw,24px);gap:4px;background:#e8ebe5}
+.readerShell .readerNav button{height:37px;padding:0 14px;border-radius:8px;border:1px solid transparent;font-weight:520;color:#4d6159}
+.readerShell .readerNav button[aria-current=page]{color:#235b56;font-weight:650;background:#fcfcf8;border-color:#d6dfd6;box-shadow:var(--ui-shadow)}
+.readerShell .readerNav button[aria-current=page] svg{stroke-width:2}
+.readerShell .readerNav button:hover{color:#235b56;background:#f3f5ef}
+.management header{background:#223033}
+.management .rail button{border-radius:8px;min-height:42px;border:1px solid transparent}
+.management .rail button[aria-current]{border-color:#47625f}
+.management .rail button[aria-current]:after{width:3px;height:17px;right:auto;left:-1px;background:#c5d9cb;border-radius:3px}
+/* Component finish: crisp 1px edging, tactile controls without heavy framing. */
+.primary,.outlineButton,.demo button,.iconBtn,.hubLink,.moduleNav button,
+.readerShell .result,.readerShell .case,.plateStats button,.switcher button,.caseRenderModes button{
+  transition:background-color 160ms var(--ui-silk),border-color 160ms var(--ui-silk),color 160ms var(--ui-silk),box-shadow 160ms var(--ui-silk),transform 160ms var(--ui-silk);
+}
+.primary,.outlineButton,.access .enter,.access .demo button,.readerShell .studyHead .primary,.readerShell .outlineButton{border-radius:9px}
+.primary,.readerShell .primary{border:1px solid #214f4b;box-shadow:inset 0 1px #ffffff26,0 2px 3px #173c2b17}
+.outlineButton,.access .demo button,.readerShell .outlineButton{box-shadow:0 1px 2px #233f3210}
+.primary:active:enabled,.outlineButton:active:enabled,.access .demo button:active:enabled,.caseRenderModes button:active:enabled{transform:translateY(1px);box-shadow:none}
+.iconBtn{border-radius:8px}
+.iconBtn:hover:enabled{background:#235b5610}
+.management .iconBtn:hover:enabled{background:#ffffff11}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #aa7958;outline-offset:3px}
+.readerShell .field,.hub .field,.hub select,.readerShell .caseNav .field,.access .field{border-radius:9px}
+.readerShell .case{margin:2px 0;padding-block:11px;border:1px solid transparent;border-radius:9px}
+.readerShell .case[aria-pressed=true]{border:1px solid #c8dacf;background:#f9fbf7;box-shadow:inset 3px 0 #235b56,var(--ui-shadow)}
+.readerShell .thumb,.readerShell .studioTile{border-radius:6px}
+.readerShell .viewer,.readerShell .panel,.hub .hubSection,.hub .modulePlate,.hub .continueCase,.hub .atlasGrid article,.hub .workflowStrip,.management .surface,.management .overview{border-radius:12px;box-shadow:var(--ui-shadow)}
+.readerShell .viewer.expanded{border-radius:0}
+.readerShell .viewer{overflow:hidden}
+.readerShell .result,.readerShell .sequenceFacts,.readerShell .preview{border-radius:8px}
+.readerShell .sequenceFacts{overflow:hidden}
+.readerShell .switcher,.readerShell .modeBar .switcher,.readerShell .evidencePanel>.switcher,.readerShell .caseNav .switcher{border-radius:8px;padding:3px}
+.readerShell .switcher i:before,.readerShell .caseNav .switcher i:before{border-radius:6px;background:#fffdf9;box-shadow:0 1px 2px #263d2c19;border:1px solid #d5e0d7}
+.readerShell .switcher button[aria-pressed=true]{color:#235b56}
+.hubMetrics button:hover b{color:#235b56}
+.hub .hubSection .hubLink{border-radius:7px}
+.hub .workflowStrip>button{border-radius:0}
+.hub .workflowStrip>button:first-child{border-radius:11px 0 0 11px}
+.hub .workflowStrip>button:last-child{border-radius:0 11px 11px 0}
+.hub .queueChart button{border-radius:8px}
+.hub .atlasGrid article img{border-radius:8px}
+.caseRenderModes{gap:4px;width:max-content;max-width:100%;padding:4px;border:1px solid #d7dfd7;border-radius:9px;background:#eff1eb}
+.caseRenderModes button{border:1px solid transparent;background:transparent;color:#48615a;border-radius:6px;padding:7px 14px}
+.caseRenderModes button[aria-pressed=true]{background:#fffdf9;color:#235b56;border-color:#d4dfd4;box-shadow:var(--ui-shadow)}
+/* Sheets: depth separates the sheet from the workspace; no artificial neon HUD. */
+.shell .sheet,.clinical:has(.readerShell) .sheet{border-radius:18px;box-shadow:0 24px 70px #10292335,0 3px 12px #10292316}
+.shell .sheet[open]{animation:sheetRise 230ms var(--ui-silk) both}
+.shell .sheet[open]::backdrop{background:#243a364d;backdrop-filter:blur(3px);animation:sheetBackdropIn 190ms ease-out both}
+.shell .sheet.sheetClosing[open]{animation:sheetLower 150ms ease-in both}
+.shell .sheet.sheetClosing[open]::backdrop{animation:sheetBackdropOut 150ms ease-in both}
+@keyframes sheetRise{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes sheetLower{to{opacity:0;transform:translateY(8px) scale(.99)}}
+@keyframes sheetBackdropIn{from{opacity:0}to{opacity:1}}
+@keyframes sheetBackdropOut{to{opacity:0}}
+.shell .sheet .sheetHead{gap:11px;align-items:center}
+.shell .sheet .sheetHead img{flex:none;border-radius:8px}
+.shell .sheet .sheetHead h2{font:650 20px/1.35 var(--font-display);letter-spacing:-.035em}
+.clinical .sheet.processSheet,.clinical:has(.readerShell) .sheet.processSheet{
+  background:#fffdf9;color:#263e37;border:1px solid #d9e1d9;width:min(920px,94vw);
+  padding:28px 30px;min-height:0;max-height:91dvh;
+}
+.clinical .sheet.processSheet:has(.processVisual){min-height:0}
+.clinical .sheet.processSheet .sheetHead{padding-bottom:17px;border-bottom:1px solid #e1e7df;margin-bottom:17px}
+.clinical .sheet.processSheet .sheetHead h2,.clinical .sheet.processSheet .sheetHead button{color:#263e37}
+.clinical .sheet.processSheet .sheetHead button{height:32px;width:32px;background:#eef1ea;border-radius:8px}
+.clinical .sheet.processSheet>p{font-size:12px;color:#597064;margin:0 0 16px;line-height:1.6}
+.clinical .sheet.processSheet .sheetFooter{margin:16px 0 0;padding-top:14px;border-top:1px solid #e1e7df}
+.clinical .sheet.processSheet .sheetFooter button{background:#fffdf9;color:#235b56;border-color:#c9d8ce}
+.clinical .sheet.processSheet .processOutcome{min-height:300px;align-content:center;background:#edf1e9;border-radius:12px;animation:surfaceIn 260ms var(--ui-silk) both}
+@keyframes surfaceIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.clinical .sheet.processSheet:has(.studioImport) .studioImport{
+  background:#eef2eb;border:0;border-radius:12px;margin:0 0 18px;padding:13px 16px;color:#375b4b;grid-template-columns:100px 1fr
+}
+.clinical .sheet.processSheet:has(.studioImport) .studioImport img{height:94px;width:100px}
+.clinical .sheet.processSheet:has(.studioImport) form{gap:9px 16px}
+.clinical .sheet.processSheet:has(.studioImport) form label{margin:0}
+.clinical .sheet.processSheet:has(.studioImport) form>small{margin-bottom:6px}
+.clinical .sheet.processSheet:has(.studioImport) form>.row{margin-bottom:12px}
+.clinical .sheet.processSheet:has(.studioImport) input:not([type=checkbox]){background:#fffdf9;border-radius:9px}
+.clinical .sheet.processSheet:has(.studioImport) input[type=file]{min-height:43px;max-width:100%}
+/* Reusable processing plate: truthful progress first, material specimen second. */
+.processVisual,.readerShell .processVisual{
+  color:#30483e;background:#f8f9f4;border:1px solid #dce5da;border-radius:12px;
+  width:min(100%,620px);padding:14px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;
+  box-shadow:none;text-align:left;
+}
+.processCopy{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.processHeader{color:#557165;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;line-height:1.4;font-weight:550;letter-spacing:.02em}
+.processHeader span:first-child{display:flex;align-items:center;gap:6px}
+.processHeader i{width:7px;height:7px;border-radius:50%;background:#447e65;box-shadow:0 0 0 3px #447e6518;animation:none}
+.processHeader span:last-child{font-size:10px;color:#728278}
+.processTitle{font:650 clamp(19px,2.1vw,27px)/1.35 var(--font-display);letter-spacing:-.035em;color:#273d34;margin:0}
+.processDescription{font-size:12px;line-height:1.7;color:#537064;margin:0;max-width:30ch}
+.processReadout{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;color:#385347;font-size:12px;line-height:1.45;min-height:36px;margin-top:9px}
+.processReadout>span{overflow-wrap:anywhere;flex:1}
+.processReadout strong{font:580 clamp(27px,4vw,45px)/.95 var(--font-instrument);color:#235b56;letter-spacing:-.06em;white-space:nowrap}
+.processReadout strong small{font-size:.43em;margin-left:2px;letter-spacing:0;color:inherit}
+.processReadout .processWaiting{color:#527161;font-weight:550;white-space:nowrap}
+.processVisual .processProgress,.processIndeterminate{width:100%;height:5px;border-radius:6px;background:#dce8dd;overflow:hidden;margin:0;display:block;appearance:none;border:0}
+.processVisual .processProgress::-webkit-progress-bar{background:#dce8dd}
+.processVisual .processProgress::-webkit-progress-value{background:#235b56;border-radius:6px;transition:width .4s var(--ui-silk)}
+.processVisual .processProgress::-moz-progress-bar{background:#235b56;border-radius:6px}
+.processIndeterminate i{display:block;width:28%;height:100%;background:#477e64;border-radius:6px;animation:processTravel 1.9s ease-in-out infinite}
+@keyframes processTravel{from{transform:translateX(-110%)}to{transform:translateX(460%)}}
+.processFootnote{display:flex;gap:7px;align-items:center;color:#718277;font-size:10px;line-height:1.35}
+.processDiagram.processStudio{
+  position:relative;background:#e5ebe3;border:1px solid #d2ddd2;border-radius:10px;
+  display:block;min-height:168px;height:200px;isolation:isolate;overflow:hidden;
+}
+.processDiagram.processStudio .studioGrid{background:url('/exhibit/atlas-grain.svg') center/170px;mask-image:none;opacity:.15}
+.processDiagram.processStudio:before{content:"";position:absolute;inset:14px;border:1px solid #a7b8aa55;border-radius:6px;pointer-events:none}
+.processDiagram.processStudio .studioFrame{inset:10px;border:1px solid #90aa9655;display:none}
+.processDiagram.processStudio .processObject{position:absolute;inset:5% 8%;width:84%;height:88%;max-height:none;object-fit:contain;filter:drop-shadow(0 5px 4px #22382d2a);animation:studioFloat 4.6s ease-in-out infinite}
+@keyframes studioFloat{0%,100%{transform:translateY(1px)}50%{transform:translateY(-3px)}}
+.processDiagram.processStudio .studioSweep{inset:18% 17% 16%;opacity:.48;mask-image:linear-gradient(90deg,transparent,#000 38%,#000 62%,transparent)}
+.processDiagram.processStudio .studioSweep i{height:2px;border:0;background:#f6fff9;box-shadow:0 0 7px #9cc5b1;animation:atlasDialogScan 3.1s var(--ui-silk) infinite}
+@keyframes atlasDialogScan{0%{top:0;opacity:0}15%,85%{opacity:.8}100%{top:100%;opacity:0}}
+.processPlateId{position:absolute;top:14px;left:14px;font-size:10px;font-weight:530;color:#587165;letter-spacing:.07em;z-index:2}
+.processPlateId span{font:600 15px/1 var(--font-instrument);color:#3f6553;margin-right:3px}
+.processStill{position:absolute;right:14px;bottom:12px;font-size:10px;color:#587165}
+.clinical .sheet.processSheet .processVisual{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:25px;min-height:0;padding:14px 14px 14px 22px;margin:0;border:1px solid #e2e8df;background:#f9faf5;border-radius:12px}
+.clinical .sheet.processSheet .processCopy{padding:10px 0 10px 4px;gap:14px}
+.clinical .sheet.processSheet .processHeader{margin-bottom:5px}
+.clinical .sheet.processSheet .processTitle{font-size:clamp(21px,2.3vw,31px)}
+.clinical .sheet.processSheet .processReadout{margin-top:23px}
+.clinical .sheet.processSheet .processStudio{min-height:0;height:clamp(260px,41dvh,370px)}
+.clinical .sheet.processSheet .processObject{position:absolute;inset:8% 7%;width:86%;height:84%;max-height:none}
+.clinical .sheet.processSheet:has(.processModel){min-height:0}
+.clinical .sheet.processSheet:has(.caseRenderModes){width:min(920px,94vw)}
+.processCompact .processCopy{gap:7px}
+.processCompact .processTitle{font-size:16px}
+.processCompact .processDescription,.processCompact .processFootnote{display:none}
+.processCompact .processReadout{margin-top:0}
+.processCompact .processStudio{height:130px;min-height:130px}
+.processCompact .processReadout strong{font-size:28px}
+@media(max-width:900px){
+ .clinical .rail{padding:7px 10px;gap:4px;border-right:none;border-bottom:1px solid #d6ddd5}
+ .clinical .rail button{min-height:37px;padding:0 12px}
+ .clinical .rail button[aria-current=page]:after{width:16px;height:3px;left:calc(50% - 8px);bottom:-1px}
+ .readerShell .readerNav{padding-inline:9px}
+ .readerShell .readerNav button{padding:0 12px}
+}
+@media(max-width:620px){
+ .brandMark{width:31px;height:31px;border-radius:8px}
+ .login .brandMark{width:36px;height:36px;border-radius:10px}
+ .clinical .sheet.processSheet,.clinical:has(.readerShell) .sheet.processSheet{padding:17px 15px;border-radius:14px;width:95vw}
+ .clinical .sheet.processSheet .sheetHead{padding-bottom:12px;margin-bottom:12px}
+ .clinical .sheet.processSheet .sheetHead h2{font-size:18px}
+ .clinical .sheet.processSheet .processVisual{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px}
+ .clinical .sheet.processSheet .processCopy{gap:9px;padding:0}
+ .clinical .sheet.processSheet .processTitle{font-size:23px}
+ .clinical .sheet.processSheet .processDescription{max-width:none}
+ .clinical .sheet.processSheet .processReadout{margin-top:4px;min-height:25px}
+ .clinical .sheet.processSheet .processStudio{height:min(27dvh,210px);min-height:130px}
+ .clinical .sheet.processSheet .processObject{inset:7% 8%;height:86%;width:84%}
+ .clinical .sheet.processSheet .sheetFooter{padding-top:11px;margin-top:10px}
+ .clinical .sheet.processSheet:has(.studioImport) .studioImport{grid-template-columns:78px 1fr;padding:9px 12px;gap:10px}
+ .clinical .sheet.processSheet:has(.studioImport) .studioImport img{height:72px;width:78px}
+ .hub .workflowStrip>button:first-child{border-radius:11px 11px 0 0}
+ .hub .workflowStrip>button:last-child{border-radius:0 0 11px 11px}
+}
+@media(prefers-reduced-motion:reduce){
+ .shell .sheet[open],.shell .sheet[open]::backdrop,.shell .sheet.sheetClosing[open],.shell .sheet.sheetClosing[open]::backdrop,.clinical .sheet.processSheet .processOutcome{animation:none!important}
+ .processVisual *,button,a{animation-duration:.001ms!important;transition-duration:.001ms!important}
+ .processIndeterminate i{animation:none!important;transform:translateX(120%)}
+}.clinical header .studioLink{background:#e6efea;color:#235b56;border:1px solid #c9dbd0;box-shadow:var(--ui-shadow)}
+.clinical header .studioLink:hover{background:#d8e8de}
+.clinical header .iconBtn{color:#235b56}
+
+/* Keep the separate login sculpture in the lower-right margin, away from controls. */
+.login .accessSculpture{opacity:.085;mask-image:linear-gradient(135deg,transparent 31%,rgba(0,0,0,.15) 49%,#000 78%)}
+.login .accessSculpture::before{right:-33%;bottom:-24%;width:88%;height:65%}
+@media(max-width:880px){
+ .login .accessSculpture{opacity:.065;mask-image:linear-gradient(135deg,transparent 43%,rgba(0,0,0,.18) 59%,#000 87%)}
+ .login .accessSculpture::before{right:-29%;bottom:-24%;width:75%;height:68%}
+}
+@media(max-width:390px){.login .accessSculpture{opacity:.05}.login .accessSculpture::before{right:-34%;width:72%}}

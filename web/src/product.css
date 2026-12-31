@@ -158,7 +158,7 @@
 .clinical .preview:before{display:none}.clinical .preview canvas{filter:none}
 .clinical .preview>.row{color:#c1d2c6;text-shadow:none}
 .clinical .tools button[aria-pressed=true],.floatBar button[aria-pressed=true]{background:#425a49;color:#e0eee3}
-.clinical .ruler .rail i{background:#a0c0a7}.clinical .ruler input::-webkit-slider-thumb{background:#d8e6d7;border-color:#74967d;box-shadow:none}
+.clinical .ruler .sliceTrack i{background:#a0c0a7}.clinical .ruler input::-webkit-slider-thumb{background:#d8e6d7;border-color:#74967d;box-shadow:none}
 .shell .sheet,.studio{background:#263331;border:1px solid #52675b;box-shadow:0 20px 70px #0c15126b}
 .shell .sheet .link{color:#b7d8c0;display:inline-block;margin-top:12px}
 .shell .sheet>p{color:#b6c7bc;margin:9px 0 12px}

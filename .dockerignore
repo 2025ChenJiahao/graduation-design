@@ -1,0 +1,48 @@
+# Deny by default. In particular never upload local images, databases, weights,
+# env files, school documents, .git or caches to the Docker daemon.
+**
+!Dockerfile
+!.dockerignore
+!deploy/
+!deploy/requirements-runtime.txt
+!deploy/entrypoint.sh
+!backend/
+!backend/*.py
+!imaging/
+!imaging/*.py
+!research/
+!research/__init__.py
+!research/inference.py
+!art/
+!art/case_model.py
+!web/
+!web/package.json
+!web/package-lock.json
+!web/tsconfig.json
+!web/vite.config.ts
+!web/index.html
+!web/src/
+!web/src/**
+!web/public/
+!web/public/atlas/
+!web/public/atlas/**
+!web/public/exhibit/
+!web/public/exhibit/**
+!web/public/brand/
+!web/public/brand/**
+!web/public/artery.glb
+# Defense in depth: raw image/weight/secrets/database extensions remain excluded
+# even if accidentally placed inside an allowed source/teaching-asset directory.
+**/.env
+**/.env.*
+**/*.dcm
+**/*.nii
+**/*.nii.gz
+**/*.pt
+**/*.onnx
+**/*.db
+**/*.sqlite*
+**/*.log
+**/*.blend*
+**/__pycache__/
+**/*.pyc

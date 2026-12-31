@@ -1,5 +1,5 @@
 const config = require('../config')
-const base = config.baseUrl.replace(/\/+$/, '')
+const { requestBase } = require('./network')
 let session = null
 let selected = null
 
@@ -29,6 +29,8 @@ function request(path, options = {}) {
   if (owner && owner.sample) return Promise.reject(fail('离线教学不访问服务器'))
   const auth = path !== '/login'
   if (auth && !owner) return Promise.reject(fail('请重新登录', 401))
+  let base
+  try { base = requestBase(config, wx) } catch (err) { return Promise.reject(fail(err.message)) }
   const header = { 'Content-Type': 'application/json' }
   if (auth) header.Authorization = 'Bearer ' + owner.token
   return new Promise((resolve, reject) => {
@@ -57,12 +59,6 @@ function request(path, options = {}) {
 }
 
 async function login(username, password) {
-  if (/^https?:\/\/(127\.0\.0\.1|localhost)(:|\/)/i.test(base) && typeof wx.getDeviceInfo === 'function') {
-    const device = wx.getDeviceInfo()
-    if (device && device.platform && device.platform !== 'devtools') {
-      throw fail('当前为电脑模拟器地址。真机请配置获授权的 HTTPS 测试服务和合法域名。')
-    }
-  }
   const reply = await request('/login', { method: 'POST', data: { username, password } })
   if (!reply || !reply.token || !reply.user || !['admin', 'doctor'].includes(reply.user.role)) {
     throw fail('登录响应无效，请检查服务地址')
@@ -127,16 +123,33 @@ async function slice(id, index) {
     return '/teaching/section-' + index + '.png'
   }
   const file = encodeURIComponent(config.sliceFile(index))
+  return imageFile(id, file)
+}
+
+async function imageFile(id, file) {
   const bytes = await request(casePath(id) + '/files/' + file, { image: true })
+  if (!bytes || (file === 'reconstruction.png' && bytes.byteLength > 720000)) throw fail('影像预览过大，请在 Web 工作站查看原图')
   const head = new Uint8Array(bytes)
-  const type = head[0] === 137 && head[1] === 80 ? 'png'
-    : head[0] === 255 && head[1] === 216 ? 'jpeg' : ''
-  if (!type) throw fail('切片格式无效，请刷新病例')
+  const type = head.length > 20 && [137,80,78,71,13,10,26,10].every((b,i)=>head[i]===b) ? 'png'
+    : head.length > 20 && head[0] === 255 && head[1] === 216 ? 'jpeg' : ''
+  if (!type) throw fail('影像格式无效，请刷新病例')
   return 'data:image/' + type + ';base64,' + wx.arrayBufferToBase64(bytes)
 }
 
+async function reconstruction(id) {
+  if (session && session.sample) throw fail('离线示例没有病例重建图', 404)
+  return imageFile(id, 'reconstruction.png')
+}
+
+async function companion(question, skill) {
+  if (session && session.sample) return require('./guidance').answer(question, skill)
+  const reply = await request('/companion/chat', { method: 'POST', data: { question, skill }, timeout: 10000 })
+  if (!reply || typeof reply.answer !== 'string' || !reply.answer.trim()) throw fail('小脉暂时不可用，请重试')
+  return { answer: reply.answer, source: reply.source || '科研助手' }
+}
+
 module.exports = {
-  startTeaching, login, logout, cases, detail, slice,
+  startTeaching, login, logout, cases, detail, slice, reconstruction, companion,
   me: () => session && session.sample ? Promise.resolve(session.user) : request('/me'),
   user: () => session && session.user,
   select(id) { selected = id },

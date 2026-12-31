@@ -4,6 +4,9 @@ import { api, date, message, type Study } from './api'
 import { Confirm, Modal, Refresh, Switcher } from './Controls'
 import { Preview, Thumb, useMesh } from './Preview'
 import Viewer from './Viewer'
+import Companion from './Companion'
+import ProcessVisual from './ProcessVisual'
+import PipelineEvidence from './PipelineEvidence'
 import DoctorHub, { ModuleNav, type Module } from './DoctorHub'
 
 const names = { ready:'待分析', queued:'排队中', running:'分析中', done:'已处理', failed:'失败' }
@@ -24,8 +27,9 @@ function ImportCase({ onClose, created }: { onClose:()=>void; created:(item:Stud
     } catch (err) { warn(message(err)) }
     finally { wait(false) }
   }
-  return <Modal title="导入影像" close={onClose} busy={busy}>
-    <form onSubmit={upload}>
+  return <Modal wide title="导入影像" close={onClose} busy={busy}>
+    <div className="studioImport"><img src="/exhibit/studio-intake.webp" alt=""/><div><small>01 / DATA INTAKE</small><strong>建立研究病例</strong><p>脱敏影像 · 本地分析 · 版本化复核</p></div></div>
+    {busy&&<ProcessVisual mode="import" stage="正在导入影像，等待服务器响应…"/>}<form onSubmit={upload} style={busy?{display:'none'}:undefined}>
       <label>脱敏病例编号<input name="name" placeholder="例如 CTA-001" required maxLength={128}/></label>
       <label>影像文件<input name="files" type="file" multiple required/></label>
       <small>单个 NIfTI 或同一序列的多张 DICOM，合计不超过 1 GiB。请提前移除身份信息。</small>
@@ -105,8 +109,11 @@ function Workspace({ item, update, collapsed, toggle, initialReport=false }: {it
     open(value)
     panel.current?.scrollTo(0,0)
   }
+  const [processOpen,setProcessOpen]=useState(false)
+  useEffect(()=>{if(processOpen&&!busy&&item.status==='done'){const timer=window.setTimeout(()=>setProcessOpen(false),matchMedia('(prefers-reduced-motion: reduce)').matches?0:600);return ()=>clearTimeout(timer)}},[processOpen,busy,item.status])
   async function analyze() {
     ask(false)
+    setProcessOpen(true)
     wait(true)
     warn('')
     try {
@@ -118,7 +125,7 @@ function Workspace({ item, update, collapsed, toggle, initialReport=false }: {it
     } catch(err){ warn(message(err)) }
     finally {wait(false)}
   }
-  return <div className="workspace">
+  return <div className="workspace precisionWorkspace">
     <div className="studyHead" ref={info}>
       <button className="iconBtn fold" title={collapsed?'展开病例库':'收起病例库'} onClick={toggle}>{collapsed?<PanelLeftOpen/>:<PanelLeftClose/>}</button>
       <div className="studyName"><small className="readerCrumb">影像阅片　 /　 当前病例</small>
@@ -134,26 +141,31 @@ function Workspace({ item, update, collapsed, toggle, initialReport=false }: {it
     <div className="reading">
       {meta ? <Viewer {...{id:item.id,meta,slice,jump,view,switchView,demo:item.demo,mesh,meshError}}/> :
         <div className="viewer placeholder">
-          <div className={'targetIcon'+(running(item)?' pending':'')}><ScanLine size={38}/></div>
+          {running(item)?<ProcessVisual progress={item.progress} stage={item.stage || names[item.status]}/>:<div className="readerEmptyArt"><img src="/exhibit/workspace-processing.webp" alt=""/><span><ScanLine size={22}/></span></div>}
           <h2>{names[item.status]}</h2>
           <p>{item.error || item.stage || '点击开始分析以生成影像视图'}</p>
-          {running(item) && <progress value={item.progress} max={100}/>}
         </div>}
-      <aside className="panel" ref={panel}>
+      <aside className="panel evidencePanel" ref={panel}>
+        <div className="evidenceHeading"><span>影像资料与复核</span><img className="evidenceOptics" src="/exhibit/studio-optics.webp" alt=""/><small>CASE REVIEW</small></div>
         <Switcher label="复核面板" choices={[{title:'分析结果',icon:Crosshair},{title:'报告',icon:FileText,count:item.reports.length}]} selected={Number(reports)} select={index=>showReports(!!index)}/>
         <div hidden={!reports}><Reports item={item} update={update}/></div>
         {!reports && <div className="review">
-          <div className="row statusLine"><span className={'dot '+item.status}/><h3 className="grow">{item.status==='done'?'影像处理完成':names[item.status]}</h3><b>{item.progress}%</b></div>
-          <progress aria-label="影像处理进度" value={item.progress} max={100}/>
+          <div className="reviewStatus"><div className="row statusLine"><span className={'dot '+item.status}/><h3 className="grow">{item.status==='done'?'影像处理完成':names[item.status]}</h3><b>{item.progress}%</b></div>
+          <progress aria-label="影像处理进度" value={item.progress} max={100}/></div>
           {!meta && <small>{item.stage}</small>}
           {item.error && <div className="error">{item.error}</div>}
+          {meta && running(item) && <ProcessVisual progress={item.progress} stage={item.stage || names[item.status]} compact/>}
           {meta && item.status==='failed' && <div className="error">当前显示上一次成功的分析，重试后请再次复核。</div>}
           {meta && <>
+            <div className="evidenceSection"><div className="evidenceSubheading">序列与结构 <small>01</small></div>
+            <div className="sequenceFacts"><div><small>影像层数</small><strong>{meta.depth}<span> 层</span></strong></div><div><small>层间距</small><strong>{Number(meta.spacing[2].toFixed(2))}<span> mm</span></strong></div></div>
             <Preview {...{mesh,error:meshError,id:item.id,slice,volume:view===1,open:()=>resultView(view===1?0:1)}}/>
-            <dl className="meta"><dt>影像层数</dt><dd>{meta.depth} 层</dd><dt>体素间距</dt><dd>{meta.spacing.map(value=>Number(value.toFixed(2))).join(' × ')} mm</dd>
-            <dt>检测模型</dt><dd>{meta.model || '未启用'}</dd></dl>
-            <h3 className="row"><ScanSearch/>{item.demo?'演示标记':'斑块候选'} <span className="count">{meta.boxes.length}</span></h3>
-            <p className="hint">{item.demo?'合成体模与预设标记，仅演示定位流程。':meta.evaluated?'候选框为模型输出，请结合原图复核。':'斑块未评估，当前仅展示影像处理结果。'}</p>
+            <dl className="meta"><dt>体素间距</dt><dd>{meta.spacing.map(value=>Number(value.toFixed(2))).join(' × ')} mm</dd>
+            <dt>检测模型</dt><dd>{meta.model || '未启用'}</dd></dl></div>
+            {meta.pipeline&&<PipelineEvidence meta={meta} slice={slice} axial={!view} jump={position=>resultView(0,position)}/>}
+            <div className="evidenceSection"><div className="evidenceSubheading">定位与证据 <small>02</small></div>
+            <h3 className="row"><ScanSearch/>{item.demo?'演示标记':'模型斑块候选'} <span className="count">{meta.boxes.length}</span></h3>
+            <p className="hint">{item.demo?'合成体模与预设标记，仅演示定位流程。':meta.evaluated?'候选框为模型输出，请结合原图复核。':'训练模型尚未运行，不能判断有无斑块。规则信号另列。'}</p>
             {!item.demo && <small>分割采用研究基线，需核对目标血管与中心线。</small>}
             {meta.boxes.map((box,position)=>
               <button className="result finding" key={position} aria-pressed={!view && slice===box.slice} onClick={()=>resultView(0,box.slice)}>
@@ -161,11 +173,14 @@ function Workspace({ item, update, collapsed, toggle, initialReport=false }: {it
                 <span className="grow"><b>{box.label}</b><small className="block">第 {box.slice+1} 层</small></span>
                 {!item.demo && <b>{(box.confidence*100).toFixed(1)}%</b>}<ChevronRight/>
               </button>)}
-            {meta.evaluated && !meta.boxes.length && <p>模型未输出候选框</p>}
+            {meta.evaluated && !meta.boxes.length && <p>模型未输出候选框</p>}</div>
           </>}
         </div>}
       </aside>
     </div>
+    {processOpen&&<Modal wide title="影像分析" close={()=>setProcessOpen(false)}>
+      {busy||running(item)?<><p>分析进度来自后端，关闭弹窗不会中止任务。</p><ProcessVisual progress={running(item)?item.progress:undefined} stage={item.stage||'正在提交分析任务…'}/><div className="row sheetFooter"><button className="outlineButton" onClick={()=>setProcessOpen(false)}>转到后台处理</button></div></>:<div className="processOutcome"><img src="/exhibit/workspace-processing.webp" alt=""/><h3>{item.status==='done'?'影像分析完成':item.status==='failed'?'影像处理失败':'分析任务未启动'}</h3><p>{item.error||error||'可返回阅片区查看当前研究影像。'}</p><button className="primary" onClick={()=>setProcessOpen(false)}>返回阅片</button></div>}
+    </Modal>}
     {confirm && <Confirm title="重新分析影像" action="确认分析" close={()=>ask(false)} accept={analyze}>重新分析将替换当前影像结果，保留已保存的报告。请先保存需要保留的复核意见。</Confirm>}
   </div>
 }
@@ -224,11 +239,12 @@ export default function Doctor({studio}:{studio:()=>void}) {
         </button>)}
         {!results.length && !loading && <small>{list.length?'没有匹配病例':'暂无病例'}</small>}
       </div>
+      <Companion item={current}/>
       <button className="studioTile" aria-label="心脏示意" onClick={studio}><span>心脏示意<ArrowUpRight/></span><small>交互式 3D 模型</small></button>
       <button className="outlineButton" onClick={()=>show(true)}><ArrowUpFromLine/>导入影像</button>
     </nav>
     {current ? <Workspace key={current.id} item={current} update={update} collapsed={collapsed} toggle={()=>fold(!collapsed)} initialReport={initialReport}/> :
-      <div className="empty"><FolderOpen size={40}/>{loading?'载入病例中…':'请导入脱敏影像或创建演示病例'}</div>}
+      <div className="empty readerNoCase"><img src="/exhibit/studio-intake.webp" alt=""/><FolderOpen size={30}/>{loading?'载入病例中…':'请导入脱敏影像或创建演示病例'}</div>}
   </main>}
     {modal && <ImportCase onClose={()=>show(false)} created={item=>{update(item);select(item.id);filter('');byStatus(0);change('reader')}}/>}
   </div>

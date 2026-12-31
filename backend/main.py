@@ -1,5 +1,6 @@
 """Run from repository root with uvicorn backend.main:app (one worker)."""
 from contextlib import asynccontextmanager
+import asyncio
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -7,15 +8,29 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 
-from . import accounts, cases
+from . import accounts, cases, companion
 from .db import ROOT, Store
 from .processing import Jobs
+from .security import LoginThrottle, claim_runtime, production
 
 
 def create_app():
-    api = FastAPI(title="脉图 / ArteryLab", redoc_url=None)
+    prod = production()
+    api = FastAPI(title="脉图 / ArteryLab", redoc_url=None,
+                  docs_url=None if prod else "/docs", openapi_url=None if prod else "/openapi.json")
     api.include_router(accounts.router)
     api.include_router(cases.router)
+    api.include_router(companion.router)
+
+    @api.get("/healthz", include_in_schema=False)
+    def ready(request: Request):
+        # No account, case or deployment details in this response.
+        try:
+            with request.app.state.store.engine.connect() as connection:
+                connection.exec_driver_sql("SELECT 1")
+        except Exception:
+            return JSONResponse({"status": "unavailable"}, status_code=503)
+        return {"status": "ok"}
 
     @api.exception_handler(RequestValidationError)
     async def invalid(request, exc):
@@ -41,12 +56,19 @@ def create_app():
     async def lifespan(app):
         store = api.state.store = Store()
         jobs = api.state.jobs = Jobs(store)
+        lease = None
         try:
+            if prod:
+                lease = claim_runtime(store.images.parent)
+                api.state.login_throttle = LoginThrottle()
+                api.state.upload_lock = asyncio.Lock()
             jobs.bootstrap()
             yield
         finally:
             jobs.pool.shutdown(wait=True)
             store.engine.dispose()
+            if lease is not None:
+                lease.close()
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.mount("/api", api)

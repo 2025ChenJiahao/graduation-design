@@ -15,7 +15,7 @@
   </view>
   <view wx:if="{{!row && loading}}" class="empty muted">正在读取病例…</view>
   <block wx:if="{{row}}">
-    <view class="panel">
+    <view class="panel statusPanel {{row.busy ? 'pendingPanel' : ''}}">
       <view class="row">
         <text class="badge {{row.status}}">{{row.statusName}}</text>
         <text class="grow muted stage wrap">{{row.stage}}</text>
@@ -26,26 +26,30 @@
       <view class="fine created">创建于 {{row.date}}<text wx:if="{{row.busy}}"> · {{error ? '自动刷新暂停' : '进度自动更新'}}</text></view>
     </view>
 
-    <view class="row tabs">
+    <view class="row tabs" aria-label="病例视图">
       <button class="grow {{tab === 'image' ? 'selected' : ''}}" bindtap="showTab" data-tab="image">切片预览</button>
-      <button class="grow {{tab === 'reports' ? 'selected' : ''}}" bindtap="showTab" data-tab="reports">报告版本 · {{row.reportCount}}</button>
+      <button class="grow {{tab === 'reports' ? 'selected' : ''}}" bindtap="showTab" data-tab="reports">报告 · {{row.reportCount}}</button>
+      <button class="grow {{tab === 'model' ? 'selected' : ''}}" bindtap="showTab" data-tab="model">重建预览</button>
     </view>
     <view hidden="{{tab !== 'image'}}">
       <view wx:if="{{!volume}}" class="empty panel muted">
-        <view class="h2">暂无可预览切片</view>
+        <image class="emptyModel" src="{{row.busy ? '/assets/workspace-processing.png' : '/assets/studio-reconstruction.png'}}" mode="aspectFit"/><view class="h2">暂无可预览切片</view>
         <view class="space">{{row.busy ? '任务结束后将自动更新' : '请在工作站查看处理状态'}}</view>
         <button bindtap="refresh">刷新病例</button>
       </view>
       <block wx:else>
         <view class="panel viewer">
           <view class="spread viewer-head">
-            <text>轴位 · CTA</text>
+            <view><text class="viewer-title">轴位影像</text><text class="viewer-sub">CTA / AXIAL</text></view>
             <text class="mono">第 {{index + 1}} / {{volume.depth}} 层</text>
           </view>
           <view class="frame" style="padding-top:{{volume.ratio}}%">
             <image wx:for="{{frames}}" wx:key="ticket" class="plane" src="{{item.src}}" mode="scaleToFill" data-ticket="{{item.ticket}}" bindload="decoded" binderror="decodeFailed" aria-label="轴位切片"/>
             <view wx:if="{{frameLoaded && showBoxes}}" class="plane">
               <view wx:for="{{boxes}}" wx:key="key" class="box" style="{{item.style}}"><text>{{index + 1}}</text></view>
+            </view>
+            <view wx:if="{{frameLoaded && showCandidates}}" class="plane">
+              <view wx:for="{{candidates}}" wx:key="key" class="box candidateBox" style="{{item.style}}"><text>启发式</text></view>
             </view>
             <view wx:if="{{!frameLoaded}}" class="plane center wait">
               <block wx:if="{{imageError}}">
@@ -56,22 +60,25 @@
             </view>
             <text class="stamp">{{row.demo ? '合成验证病例' : '科研预览'}} · {{row.evaluation}}</text>
           </view>
+          <view class="sliceReadout"><text>层面定位</text><text class="mono">{{index + 1}} / {{volume.depth}}</text></view>
           <view class="row controls">
             <button bindtap="step" data-step="-1" disabled="{{index === 0}}">上一层</button>
-            <slider wx:if="{{volume.depth > 1}}" class="grow" min="0" max="{{volume.depth - 1}}" value="{{index}}" step="1" activeColor="#69dfbf" backgroundColor="#48626a" block-color="#ffffff" block-size="18" bindchange="slide"/>
+            <slider wx:if="{{volume.depth > 1}}" class="grow" min="0" max="{{volume.depth - 1}}" value="{{index}}" step="1" activeColor="#235b56" backgroundColor="#dcece8" block-color="#ffffff" block-size="18" bindchange="slide"/>
             <text wx:else class="grow fine">单层</text>
             <button bindtap="step" data-step="1" disabled="{{index === volume.depth - 1}}">下一层</button>
           </view>
         </view>
+        <view class="tool-heading">定位工具</view>
         <view class="row markers">
           <button bindtap="jump" data-index="{{volume.center}}">中心层</button>
           <scroll-view wx:if="{{volume.marked.length}}" class="grow chips" scroll-x>
             <button wx:for="{{volume.marked}}" wx:key="*this" class="{{index === item ? 'here' : ''}}" bindtap="jump" data-index="{{item}}">标框层 {{item + 1}}</button>
           </scroll-view>
         </view>
+        <view wx:if="{{volume.candidateMarked.length}}" class="row markers candidateMarkers"><text class="fine">候选层</text><scroll-view class="grow chips" scroll-x><button wx:for="{{volume.candidateMarked}}" wx:key="*this" class="{{index === item ? 'candidateHere' : ''}}" bindtap="jumpCandidate" data-index="{{item}}">{{item + 1}}</button></scroll-view></view>
         <view class="panel findings">
           <view class="spread">
-            <text class="h2">{{row.demo ? '示例标注' : '本层标注'}}</text>
+            <text class="h2">{{row.demo ? '示例标注' : '本层标注'}}</text><image class="opticsMini" src="/assets/studio-optics.png" mode="aspectFit"/>
             <label class="row muted">显示标框<switch checked="{{showBoxes}}" bindchange="toggleBoxes" color="#007566"/></label>
           </view>
           <view wx:if="{{!row.evaluated}}" class="notice">未进行模型评估，不能据此判断有无病变。{{row.demo ? '标框仅供演示。' : ''}}</view>
@@ -84,15 +91,52 @@
             </view>
             <view wx:if="{{row.evaluated && !boxes.length}}" class="space muted">当前层无标框，仅表示此层的标注状态。</view>
           </block>
+          <block wx:if="{{row.candidateCount !== null}}">
+            <view class="candidateCount">
+              <view>启发式候选 / 未验证 · {{row.candidateCount}} 个切片连通分量</view>
+              <view class="fine">切片连通分量不是病灶数。密度分组不是斑块类型。{{row.candidateCount === 0 ? '未发现规则候选 ≠ 未发现斑块。' : '需结合原始影像和标注研究复核。'}}</view>
+              <view wx:if="{{row.candidateTruncated}}" class="fine">仅展示前 {{row.candidateListed}} 个候选。</view>
+            </view>
+            <label class="spread candidateSwitch muted">显示本层启发式标框<switch checked="{{showCandidates}}" bindchange="toggleCandidates" color="#926121"/></label>
+            <block wx:if="{{frameLoaded && showCandidates}}">
+              <view wx:if="{{!candidates.length}}" class="space muted">当前层没有已列出的规则候选。</view>
+              <view wx:for="{{candidates}}" wx:key="key" class="candidateList"><text>{{item.label}}</text><text class="mono fine">{{item.hu}} HU · 未验证</text></view>
+            </block>
+          </block>
           <view class="parameters muted">
+            <view class="parameters-title">序列资料</view>
             <view>图像尺寸　{{volume.size}} px · {{volume.depth}} 层</view>
             <view>体素间距　{{volume.spacing}} mm</view>
             <view wx:if="{{row.evaluated && row.model}}" class="wrap">评估模型　{{row.model}}</view>
           </view>
         </view>
+        <view wx:if="{{row.pipeline}}" class="panel pipeline">
+          <view class="eyebrow">PROCESS / BASELINE</view><view class="pipelineTitle">影像处理链路</view>
+          <view class="pipelineStep"><text>01</text><view><text>序列输入</text><text class="fine">{{row.pipeline.source}}</text></view></view>
+          <view class="pipelineStep"><text>02</text><view><text>结构分割</text><text class="fine">{{row.pipeline.segmentation}}</text></view></view>
+          <view class="pipelineStep"><text>03</text><view><text>候选检测</text><text class="fine">{{row.pipeline.detection}}</text></view></view>
+          <view class="pipelineStep"><text>04</text><view><text>信号分类</text><text class="fine">{{row.pipeline.classification}}</text></view></view>
+          <view class="notice">基础流程未经过独立验证，不能据此确定斑块类型、位置或病变状态。</view>
+        </view>
       </block>
     </view>
-    <view hidden="{{tab !== 'reports'}}">
+    <view hidden="{{tab !== 'model'}}">
+      <view class="panel renderCard">
+        <view class="eyebrow">CASE MODEL / RENDER</view>
+        <view class="pipelineTitle">病例重建预览</view>
+        <view class="renderStage">
+          <image wx:if="{{renderStatus === 'ready' && renderSrc}}" src="{{renderSrc}}" mode="aspectFit" binderror="renderDecodeFailed" aria-label="当前病例重建渲染图"/>
+          <block wx:else>
+            <image class="studioEmpty" src="/assets/studio-reconstruction.png" mode="aspectFit"/>
+            <text>{{renderStatus === 'loading' ? '正在获取预览…' : '暂无已生成的重建图'}}</text>
+          </block>
+        </view>
+        <view wx:if="{{renderStatus === 'ready'}}" class="renderInfo">此图来自工作站对当前影像结果生成的渲染。移动端不重新建模，也不提供交互三维操作；仅供科研查阅，不作临床判断。</view>
+        <view wx:else class="renderInfo">{{row.offline ? '教学体模未附带病例重建图。上方为流程示意图。' : row.busy ? '影像处理尚在进行，完成后可在 Web 工作站生成重建图。上方为流程示意图。' : renderError || '在 Web 工作站生成病例重建后，在此刷新即可查看。上方为流程示意图。'}}</view>
+        <view wx:if="{{!row.offline}}" class="renderActions"><button bindtap="loadRender" disabled="{{renderStatus === 'loading' || row.busy}}">刷新重建图</button></view>
+      </view>
+    </view>
+    <view hidden="{{tab !== 'reports'}}"><view class="reportPlateMini"><image src="/assets/workspace-report.png" mode="aspectFit"/><view><text>研究复核档案</text><text class="fine">保留各次复核版本 · 仅供科研</text></view></view>
       <view wx:if="{{!report}}" class="panel empty">
         <view class="h2">暂无报告版本</view>
         <view class="muted space">工作站保存报告后，可在此查阅</view>

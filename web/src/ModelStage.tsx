@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RotateCcw } from 'lucide-react'
 
@@ -12,7 +13,7 @@ const labels:Record<string,string>={
 type Settings={hidden:string[],spread:boolean,depth:number,focus:string,pose:number}
 const initial:Settings={hidden:[],spread:false,depth:9,focus:'',pose:0}
 type Props={source:string,lesson?:boolean,chapter?:number,poster?:string}
-type Part={mesh:THREE.Mesh,key:string,origin:THREE.Vector3,offset:THREE.Vector3}
+type Part={mesh:THREE.Mesh,key:string,origin:THREE.Vector3,offset:THREE.Vector3,opacity:number,goal:number,base:number,materials:THREE.Material[]}
 
 export default function ModelStage({source,lesson=false,chapter,poster}:Props) {
   const node=useRef<HTMLDivElement>(null)
@@ -26,7 +27,7 @@ export default function ModelStage({source,lesson=false,chapter,poster}:Props) {
   const cue=useRef(chapter)
   cue.current=chapter
   useEffect(()=>{
-    if(chapter!==undefined) command.current({...initial,pose:chapter,spread:chapter===2},true)
+    if(chapter!==undefined) command.current({...initial,pose:chapter,spread:false},true)
   },[chapter])
   useEffect(()=>{
     const holder=node.current!
@@ -34,13 +35,18 @@ export default function ModelStage({source,lesson=false,chapter,poster}:Props) {
     let renderer:THREE.WebGLRenderer
     try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch{show('此设备暂不支持 WebGL');return}
     const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(34,1,.015,100)
-    renderer.setPixelRatio(Math.min(story?1.4:1.8,devicePixelRatio))
+    const maxRatio=Math.min(story?1.25:1.8,devicePixelRatio)
+    renderer.setPixelRatio(maxRatio)
     renderer.toneMapping=THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure=1.14
+    renderer.toneMappingExposure=lesson?.96:1.14
+    const pmrem=lesson?new THREE.PMREMGenerator(renderer):null
+    const room=lesson?new RoomEnvironment():null
+    const env=pmrem&&room?pmrem.fromScene(room,.04):null
+    if(env){scene.environment=env.texture;scene.environmentIntensity=.42;room?.dispose();pmrem?.dispose()}
     holder.appendChild(renderer.domElement)
-    scene.add(new THREE.HemisphereLight(0xfff7ed,0x637572,1.57))
-    const key=new THREE.DirectionalLight(0xffeddb,2.35);key.position.set(-4,6,5);scene.add(key)
-    const rim=new THREE.DirectionalLight(0xdfffee,2.4);rim.position.set(4,2,-3);scene.add(rim)
+    scene.add(new THREE.HemisphereLight(0xfff7ed,0x637572,lesson?.88:1.57))
+    const key=new THREE.DirectionalLight(0xffeddb,lesson?1.65:2.35);key.position.set(-4,6,5);scene.add(key)
+    const rim=new THREE.DirectionalLight(0xdfffee,lesson?1.72:2.4);rim.position.set(4,2,-3);scene.add(rim)
     camera.position.set(0,0,6)
     const orbit=new OrbitControls(camera,renderer.domElement)
     orbit.minDistance=.6;orbit.maxDistance=17
@@ -51,16 +57,42 @@ export default function ModelStage({source,lesson=false,chapter,poster}:Props) {
     const parts:Part[]=[]
     const dest=new THREE.Vector3(),aim=new THREE.Vector3()
     let last=0,firstDraw=true
+    const leftFocus=new THREE.Vector3(),vascularFocus=new THREE.Vector3()
+    let activeFrames=0,frameSum=0,continuous=false,previousPending=false,lastRenderAverage=0
+    const adaptiveRatio=()=>{
+      if(!story||activeFrames<18)return
+      const average=frameSum/activeFrames,ratio=renderer.getPixelRatio()
+      lastRenderAverage=average
+      if(average>22&&ratio>.75)renderer.setPixelRatio(Math.max(.75,ratio-.15))
+      else if(average<16.9&&ratio<maxRatio)renderer.setPixelRatio(Math.min(maxRatio,ratio+.08))
+      activeFrames=0;frameSum=0
+    }
     function draw(){
       if(!frame&&!disposed&&visible)frame=requestAnimationFrame(tick)
     }
     function tick(now:number){
       frame=0
       if(!visible||!root||disposed)return
-      const t=reduced.matches?1:1-Math.exp(-Math.min(65,now-last)/110)
+      const elapsed=last?now-last:16.7
+      const t=reduced.matches?1:1-Math.exp(-Math.min(65,elapsed)/(story?86:130))
       last=now
       let pending=false
-      for(const {mesh,offset} of parts){
+      if(story&&previousPending&&elapsed>0){activeFrames++;frameSum+=elapsed;adaptiveRatio()}
+      for(const part of parts){
+        const {mesh,offset,materials}=part
+        const difference=part.goal-part.opacity
+        if(Math.abs(difference)>.002){
+          part.opacity+=difference*t
+          if(Math.abs(part.goal-part.opacity)<.002)part.opacity=part.goal
+          else pending=true
+          for(const m of materials){
+            const transparent=part.opacity<.995
+            if(m.transparent!==transparent){m.transparent=transparent;m.needsUpdate=true}
+            m.opacity=part.opacity;m.depthWrite=!transparent
+            m.forceSinglePass=true
+          }
+          mesh.renderOrder=part.opacity<.995?1:0
+        }
         mesh.position.lerp(offset,t)
         if(mesh.position.distanceToSquared(offset)>.000001)pending=true
       }
@@ -72,14 +104,24 @@ export default function ModelStage({source,lesson=false,chapter,poster}:Props) {
         orbit.update()
       }
       renderer.render(scene,camera)
-      if(moving||pending)draw()
+      previousPending=moving||pending
+      if(previousPending){continuous=true;draw()}
+      else if(continuous||lesson){
+        continuous=false
+        holder.dataset.cameraDistance=camera.position.distanceTo(orbit.target).toFixed(3)
+        holder.dataset.detailOpacity=(parts.find(p=>p.key==='Wall')?.opacity??1).toFixed(3)
+        holder.dataset.coronaryOpacity=(parts.find(p=>p.key==='Left')?.opacity??1).toFixed(3)
+        holder.dataset.renderRatio=renderer.getPixelRatio().toFixed(2)
+        if(lastRenderAverage)holder.dataset.frameMs=lastRenderAverage.toFixed(1)
+        holder.dataset.triangles=String(renderer.info.render.triangles)
+      }
     }
     orbit.addEventListener('start',()=>{moving=false})
     orbit.addEventListener('change',draw)
     let prevAspect=0
     const size=()=>{const w=holder.clientWidth,h=holder.clientHeight
       if(w&&h){renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()
-        if(story&&prevAspect&&root)command.current({...initial,pose:cue.current??0,spread:cue.current===2},true)
+        if(story&&prevAspect&&root)command.current({...initial,pose:cue.current??0,spread:false},true)
         prevAspect=w/h;draw()}}
     const ro=new ResizeObserver(size);ro.observe(holder);size()
     const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;draw()})
@@ -108,20 +150,45 @@ export default function ModelStage({source,lesson=false,chapter,poster}:Props) {
       root.traverse(o=>{
         if(!(o instanceof THREE.Mesh))return
         const k=o.name.split('_')[0]
+        if(lesson&&k==='Fibres'){for(const m of Array.isArray(o.material)?o.material:[o.material]){m.polygonOffset=true;m.polygonOffsetFactor=-1;m.polygonOffsetUnits=-2}}
         if(lesson&&labels[k]&&!names.includes(k))names.push(k)
-        parts.push({mesh:o,key:k,origin:o.position.clone(),offset:o.position.clone()})
+        const materials=Array.isArray(o.material)?o.material:[o.material]
+        const base=materials[0]?.opacity??1
+        parts.push({mesh:o,key:k,origin:o.position.clone(),offset:o.position.clone(),opacity:base,goal:base,base,materials})
       })
+      group.updateMatrixWorld(true)
+      const leftBounds=new THREE.Box3(),vascularBounds=new THREE.Box3()
+      for(const p of parts){
+        if(p.key==='Left')leftBounds.union(new THREE.Box3().setFromObject(p.mesh))
+        if(['Left','Right','Aorta','Pulmonary','Venous'].includes(p.key))vascularBounds.union(new THREE.Box3().setFromObject(p.mesh))
+      }
+      if(!leftBounds.isEmpty()){
+        leftBounds.getCenter(leftFocus)
+        leftFocus.z=THREE.MathUtils.lerp(leftFocus.z,leftBounds.max.z,.46)
+      }
+      if(!vascularBounds.isEmpty())vascularBounds.getCenter(vascularFocus)
       setLayers(names)
       const plaque=names.includes('Cap'),stack=names.includes('Plane')
       command.current=(s,frameView)=>{
         const focusBounds=new THREE.Box3()
-        for(const {mesh,key:k,offset,origin} of parts){
+        for(const part of parts){
+          const {mesh,key:k,offset,origin}=part
           const idx=Number(mesh.name.split('_')[1])
           const plane=k==='Plane'||k==='Contour'
           mesh.visible=!lesson||(!s.hidden.includes(k)&&(!plane||idx<s.depth))
           offset.copy(origin)
           if(k==='Surface'&&stack){
             mesh.scale.y=s.spread?1+.095*8.8/2.78:1
+          }
+          if(story){
+            const close=THREE.MathUtils.smoothstep(s.pose,0,1)
+            const wide=THREE.MathUtils.smoothstep(s.pose,1,2)
+            // Preserve anatomy in place; let the surrounding tissue recede instead of exploding.
+            const nearAlpha=k==='Left'?1:k==='Wall'?.22:k==='Fibres'?.09:k==='Auricle'?.18:.16
+            const wideAlpha=k==='Wall'?.12:k==='Fibres'?.05:k==='Auricle'?.14:1
+            part.goal=THREE.MathUtils.lerp(THREE.MathUtils.lerp(1,nearAlpha,close),wideAlpha,wide)
+          }else if(lesson){
+            part.goal=part.base*(!s.focus||s.focus===k?1:(k==='Fibres'?.09:.16))
           }
           if(s.spread&&lesson){
             if(plane)offset.y+=(idx-4)*.095
@@ -138,7 +205,15 @@ export default function ModelStage({source,lesson=false,chapter,poster}:Props) {
           aim.set(0,0,0)
           const direction=plaque?[.67,.75,1]:stack?[.45,.6,1]:lesson?[-.18,.16,1]:[.65,.43,1]
           dest.fromArray(direction).normalize().multiplyScalar(distance)
-          if(!focusBounds.isEmpty()){
+          if(story){
+            const a=THREE.MathUtils.smoothstep(s.pose,0,1)
+            const b=THREE.MathUtils.smoothstep(s.pose,1,2)
+            const yaw=-.18+.50*a-.62*b
+            const d=(5.65-2.0*a+1.44*b)*Math.max(1,.80/camera.aspect)
+            aim.set(0,0,0).lerp(leftFocus,a).lerp(vascularFocus,b)
+            const pitch=.10+.07*a-.02*b
+            dest.set(Math.sin(yaw)*d,Math.sin(pitch)*d,Math.cos(yaw)*Math.cos(pitch)*d)
+          }else if(!focusBounds.isEmpty()){
             focusBounds.getCenter(aim)
             dest.setLength(Math.max(1.4,Math.min(4.35,focusBounds.getSize(new THREE.Vector3()).length()*1.38)))
             if(plaque)dest.set(1,.35,3.45)
@@ -154,16 +229,17 @@ export default function ModelStage({source,lesson=false,chapter,poster}:Props) {
         draw()
       }
       const first=cue.current??0
-      command.current({...initial,pose:first,spread:first===2},true)
+      command.current({...initial,pose:first,spread:false},true)
       show('')
     },undefined,()=>{if(!disposed)show('模型载入失败，请重试')})
     return()=>{disposed=true;cancelAnimationFrame(frame);io.disconnect();ro.disconnect()
       holder.removeEventListener('keydown',rotate);orbit.dispose();command.current=()=>{}
       if(root)release(root)
+      env?.dispose()
       renderer.dispose();renderer.domElement.remove()}
   },[source,lesson,story])
   return <div className={story?'modelStage storyStage':'modelStage'}>
-    {notice&&poster&&<img className="fallbackArt" src={poster} alt="教学示意预览"/>}
+    {notice&&poster&&<img className="fallbackArt" src={poster} alt={lesson?"教学示意预览":"当前模型渲染预览"}/>}
     <div ref={node} className="modelCanvas" tabIndex={story?-1:0} aria-label="三维视图，方向键旋转"/>
     {notice&&<p role="status" className="modelNotice">{notice}</p>}
     {!story&&<div className="modelFooter"><small>拖动或方向键旋转 · 双指或滚轮缩放</small><button className="outlineButton" onClick={()=>change(initial,true)}><RotateCcw/>重置视角</button></div>}
@@ -172,8 +248,8 @@ export default function ModelStage({source,lesson=false,chapter,poster}:Props) {
       <button aria-pressed={state.spread} onClick={()=>change({...state,spread:!state.spread},true)}>分层展开</button></div>
       {slices&&<label>切层 {state.depth} / 9 <input aria-label="切层数量" type="range" min={1} max={9} value={state.depth} onChange={e=>change({...state,depth:Number(e.target.value)})}/></label>}
       <div>{layers.map(k=><span key={k}><input type="checkbox" aria-label={'显示'+labels[k]} checked={!state.hidden.includes(k)} onChange={e=>change({...state,hidden:e.target.checked?state.hidden.filter(v=>v!==k):[...state.hidden,k]})}/>
-      <button aria-pressed={state.focus===k} onClick={()=>change({...state,focus:k,hidden:state.hidden.filter(v=>v!==k)},true)}>{labels[k]}</button></span>)}</div>
-      <small>勾选显隐 · 点击名称聚焦 · 教学示意</small>
+      <button aria-pressed={state.focus===k} onClick={()=>change({...state,focus:state.focus===k?'':k,hidden:state.hidden.filter(v=>v!==k)},true)}>{labels[k]}</button></span>)}</div>
+      <small>勾选显隐 · 点击名称聚焦／恢复全貌 · 教学示意</small>
     </section>}
   </div>
 }

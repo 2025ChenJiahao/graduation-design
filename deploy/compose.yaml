@@ -1,0 +1,89 @@
+name: arterylab
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      args:
+        WITH_YOLO: "${ARTERYLAB_WITH_YOLO:-0}"
+        WITH_BLENDER: "${ARTERYLAB_WITH_BLENDER:-0}"
+    image: arterylab:local
+    restart: unless-stopped
+    # This is intentionally one container with one Uvicorn worker.
+    environment:
+      ARTERYLAB_MODE: production
+      ARTERYLAB_RUNTIME: /var/lib/arterylab
+      ARTERYLAB_WEIGHTS: /models
+      ARTERYLAB_SEED_DEMO: "0"
+      ARTERYLAB_ENABLE_CUSTOM_PROVIDER: "${ARTERYLAB_ENABLE_CUSTOM_PROVIDER:-0}"
+      ARTERYLAB_ADMIN_USERNAME: "${ARTERYLAB_ADMIN_USERNAME:?Generate deploy/.env first}"
+      ARTERYLAB_ADMIN_PASSWORD: "${ARTERYLAB_ADMIN_PASSWORD:?Generate deploy/.env first}"
+      ARTERYLAB_DOCTOR_USERNAME: "${ARTERYLAB_DOCTOR_USERNAME:?Generate deploy/.env first}"
+      ARTERYLAB_DOCTOR_PASSWORD: "${ARTERYLAB_DOCTOR_PASSWORD:?Generate deploy/.env first}"
+      ARTERYLAB_TOKEN_HOURS: "12"
+      ARTERYLAB_TRUSTED_PROXY: "${ARTERYLAB_PROXY_IPV4:-172.29.83.2}"
+      # DATABASE_URL intentionally unset: private SQLite DB in runtime volume.
+    expose:
+      - "8765"
+    # No 'ports': application and DB never receive public connections directly.
+    networks:
+      - appnet
+    volumes:
+      - runtime:/var/lib/arterylab
+      - type: bind
+        source: ./weights
+        target: /models
+        read_only: true
+        bind:
+          create_host_path: false
+    read_only: true
+    tmpfs:
+      # Multipart uses TMPDIR on the persistent disk, not memory.
+      - /tmp:size=256m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    init: true
+    stop_grace_period: 3m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/api/healthz', timeout=5).read()"]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+      start_period: 60s
+
+  proxy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      ARTERYLAB_DOMAIN: "${ARTERYLAB_DOMAIN:?Set your fully qualified public hostname}"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    networks:
+      appnet:
+        ipv4_address: "${ARTERYLAB_PROXY_IPV4:-172.29.83.2}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  appnet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: "${ARTERYLAB_APP_SUBNET:-172.29.83.0/28}"
+
+volumes:
+  runtime:
+  caddy_data:
+  caddy_config:

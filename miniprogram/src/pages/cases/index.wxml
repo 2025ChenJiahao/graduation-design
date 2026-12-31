@@ -1,24 +1,33 @@
-<view class="page">
-  <view class="spread">
-    <view class="brand"><image class="logo" src="/assets/mark.svg"/>脉图<text class="latin">ArteryLab</text></view>
-    <text class="muted truncate account">{{username}}</text>
-    <button class="exit" bindtap="signOut">退出</button>
+<view class="page workspace">
+  <view class="spread workspace-brand">
+    <view class="brand"><image class="logo" src="/assets/mark.png"/><view><text>脉图</text><text class="brand-en">ARTERYLAB</text></view></view>
+    <view class="row"><text class="fine truncate account">{{username}}</text><button class="exit" bindtap="signOut">退出</button></view>
   </view>
-  <view class="spread title">
-    <view class="h1">我的病例</view>
-    <view wx:if="{{loaded}}" class="muted">共 {{total}} 例<text wx:if="{{pending}}" class="accent"> · {{pending}} 例处理中</text></view>
+  <view class="libraryPlate">
+    <view class="libraryPlateCopy"><text class="eyebrow">MOBILE STUDIO / 01</text><text class="heroTitle">研究病例</text><text class="fine">{{offline ? '离线教学 · 内置合成体模' : '跟踪任务 · 阅读影像 · 查阅复核'}}</text></view>
+    <image src="/assets/workspace-archive.png" mode="aspectFit"/>
   </view>
+  <view class="stats">
+    <button class="stat {{status === '' ? 'statOn' : ''}}" data-status="" bindtap="changeStatus"><text class="statValue">{{loaded ? total : '—'}}</text><text class="statLabel">全部病例</text></button>
+    <button class="stat {{status === 'pending' ? 'statOn' : ''}}" data-status="pending" bindtap="changeStatus"><text class="statValue">{{loaded ? pending : '—'}}</text><text class="statLabel">处理中</text></button>
+    <button class="stat {{status === 'reports' ? 'statOn' : ''}}" data-status="reports" bindtap="changeStatus"><text class="statValue">{{loaded ? reportReady : '—'}}</text><text class="statLabel">有报告</text></button>
+  </view>
+  <button class="assistantLink row" bindtap="assistant">
+    <image src="/assets/companion.png" mode="aspectFit"/><view class="grow"><text class="assistantName">小脉 · 科研助手</text><text class="fine">操作指引与 CTA 研究知识</text></view><view class="actionArrow">↗</view>
+  </button>
+  <view class="spread sectionHead"><text class="h2">病例档案</text><text class="fine">{{offline ? '仅教学' : '仅移动查阅'}}</text></view>
   <view class="row search">
     <view class="lens"></view>
     <input class="grow" value="{{keyword}}" bindinput="type" placeholder="检索病例名称或编号" confirm-type="search" maxlength="128"/>
     <button wx:if="{{keyword}}" class="clear" bindtap="clearQuery" aria-label="清空检索">×</button>
   </view>
-  <view class="spread filters">
-    <button wx:for="{{filters}}" wx:key="key" class="filter {{status === item.key ? 'active' : ''}}" bindtap="changeStatus" data-status="{{item.key}}">{{item.label}}</button>
-  </view>
+  <scroll-view class="filterScroll" scroll-x enable-flex>
+    <view class="filters">
+      <button wx:for="{{filters}}" wx:key="key" class="filter {{status === item.key ? 'active' : ''}}" bindtap="changeStatus" data-status="{{item.key}}">{{item.label}}</button>
+    </view>
+  </scroll-view>
   <view wx:if="{{error}}" class="notice spread">
-    <text class="grow wrap">{{error}}{{loaded ? '。下方为上次刷新内容。' : ''}}</text>
-    <button bindtap="refresh">重试</button>
+    <text class="grow wrap">{{error}}{{loaded ? '。下方为上次刷新内容。' : ''}}</text><button bindtap="refresh">重试</button>
   </view>
   <view wx:if="{{loaded}}" class="spread fine count">
     <text>{{keyword || status ? '匹配 ' + rows.length + ' 例' : '全部病例'}}</text>
@@ -26,30 +35,28 @@
   </view>
   <view wx:elif="{{loading}}" class="empty muted">正在读取病例…</view>
   <view wx:if="{{loaded && !rows.length}}" class="empty panel">
+    <image class="emptyIntake" src="/assets/studio-intake.png" mode="aspectFit"/>
     <view class="h2">{{total ? '没有匹配的病例' : '暂无病例'}}</view>
+    <view wx:if="{{!total}}" class="fine space">在 Web 工作站导入影像后可在此查看。</view>
     <button wx:if="{{total}}" bindtap="resetFilters">清空检索条件</button>
     <button wx:else bindtap="refresh">刷新列表</button>
   </view>
-  <view wx:for="{{rows}}" wx:key="id" class="panel card" hover-class="pressed" bindtap="openCase" data-id="{{item.id}}" aria-role="button">
-    <view class="spread">
-      <text class="h2 truncate grow">{{item.name}}</text>
-      <text class="badge {{item.status}}">{{item.statusName}}</text>
-    </view>
-    <view class="row identity">
-      <text wx:if="{{item.demo}}" class="demo">合成验证病例</text>
-      <text class="mono fine truncate grow"># {{item.id}}</text>
-    </view>
-    <block wx:if="{{item.busy}}">
-      <view class="row space muted">
-        <text class="grow truncate">{{item.stage || item.statusName}}</text>
-        <text class="mono accent">{{item.progress}}%</text>
+  <view class="register" wx:if="{{rows.length}}">
+    <view wx:for="{{rows}}" wx:key="id" class="card" hover-class="pressed" bindtap="openCase" data-id="{{item.id}}" aria-role="button">
+      <view class="row">
+        <view class="fileGlyph"><view></view><view></view><view></view></view>
+        <view class="grow"><text class="h2 truncate caseName">{{item.name}}</text><view class="mono fine truncate"># {{item.id}}</view></view>
+        <text class="badge {{item.status}}">{{item.statusName}}</text>
       </view>
-      <view class="track"><view class="bar" style="width:{{item.progress}}%"></view></view>
-    </block>
-    <view class="row bottom">
-      <text class="fine grow">{{item.date}}</text>
-      <text class="fine">{{item.evaluation}} · {{item.reportCount}} 版报告</text>
-      <view class="arrow"></view>
+      <view class="row identity">
+        <text wx:if="{{item.demo}}" class="demo">合成验证</text>
+        <text class="fine grow">{{item.evaluation}}</text><text class="fine">{{item.reportCount}} 版报告</text>
+      </view>
+      <block wx:if="{{item.busy}}">
+        <view class="row space muted"><text class="grow truncate">{{item.stage || item.statusName}}</text><text class="mono accent">{{item.progress}}%</text></view>
+        <view class="track"><view class="bar" style="width:{{item.progress}}%"></view></view>
+      </block>
+      <view class="row bottom"><text class="fine grow">{{item.date}}</text><text class="fine openLabel">查看</text><view class="arrow"></view></view>
     </view>
   </view>
   <view class="footer">仅供科研使用 · 请保护病例隐私</view>

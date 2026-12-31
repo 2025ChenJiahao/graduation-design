@@ -181,9 +181,9 @@ input[type=range] {cursor:pointer;accent-color:var(--accent);height:4px}
 .slider span {min-width:69px;text-align:right}
 .slider b {color:#89f7dc;font-size:16px}
 .ruler {position:relative;flex:1;height:34px}
-.ruler .rail {position:absolute;inset:6px 0 7px;background:repeating-linear-gradient(90deg,#466173 0 1px,transparent 1px 9px) top/100% 6px no-repeat}
-.ruler .rail:before,.ruler .rail i {content:"";position:absolute;bottom:5px;left:0;width:100%;height:3px;border-radius:4px;background:#334f60}
-.ruler .rail i {background:linear-gradient(90deg,#39a49c,#75fbe0)}
+.ruler .sliceTrack {position:absolute;inset:6px 0 7px;background:repeating-linear-gradient(90deg,#466173 0 1px,transparent 1px 9px) top/100% 6px no-repeat}
+.ruler .sliceTrack:before,.ruler .sliceTrack i {content:"";position:absolute;bottom:5px;left:0;width:100%;height:3px;border-radius:4px;background:#334f60}
+.ruler .sliceTrack i {background:linear-gradient(90deg,#39a49c,#75fbe0)}
 .ruler input {appearance:none;position:absolute;left:-7px;width:calc(100% + 14px);top:8px;height:25px;background:transparent;margin:0}
 .ruler input::-webkit-slider-thumb {appearance:none;background:#a2fff0;border:3px solid #50d6bb;border-radius:50%;width:14px;height:14px;box-shadow:0 0 14px #6ce8cb88}
 .ruler input::-moz-range-thumb {background:#a2fff0;border:3px solid #50d6bb;border-radius:50%;width:10px;height:10px}

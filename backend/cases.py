@@ -17,7 +17,7 @@ from .schemas import ReportBody
 
 router = APIRouter()
 MAX_BYTES = 1 << 30
-FILE = re.compile(r"(?:(?:slice|mask)_(0|[1-9][0-9]{0,3})\.png|mesh\.json|cpr\.png)")
+FILE = re.compile(r"(?:(?:slice|mask)_(0|[1-9][0-9]{0,3})\.png|mesh\.json|cpr\.png|reconstruction\.png)")
 
 
 def serialize(item: Case):
@@ -119,6 +119,16 @@ async def upload(request: Request, user: Actor, store: Database):
         raise HTTPException(403, "仅医生可导入影像")
     if not request.headers.get("content-type", "").lower().startswith("multipart/form-data"):
         raise HTTPException(415, "请使用 multipart/form-data 上传")
+    declared = request.headers.get("content-length")
+    if declared is not None:
+        try:
+            length = int(declared)
+        except ValueError:
+            raise HTTPException(400, "内容长度无效") from None
+        if length < 0:
+            raise HTTPException(400, "内容长度无效")
+        if length > MAX_BYTES + (2 << 20):
+            raise HTTPException(413, "上传内容过大")
     async def bounded():
         size = 0
         async for chunk in request.stream():
@@ -127,17 +137,35 @@ async def upload(request: Request, user: Actor, store: Database):
                 raise HTTPException(413, "上传内容过大")
             yield chunk
 
+    lock = getattr(request.app.state, "upload_lock", None)
+    if lock is not None:
+        # Preserve disk and memory headroom on the small single-instance server.
+        if lock.locked():
+            raise HTTPException(429, "已有影像正在导入，请稍后再试")
+        await lock.acquire()
     parser = MultiPartParser(request.headers, bounded(), max_files=1024, max_fields=1,
                              max_part_size=4096)
     parser.spool_max_size = 64 << 10
+    form = None
     try:
-        form = await parser.parse()
-    except MultiPartException:
-        raise HTTPException(400, "表单无效或超过 1024 个文件") from None
-    try:
+        try:
+            form = await parser.parse()
+        except MultiPartException:
+            raise HTTPException(400, "表单无效或超过 1024 个文件") from None
         return await run_in_threadpool(save_upload, store, user, form.get("name"), form.getlist("files"))
     finally:
-        await form.close()
+        try:
+            if form is not None:
+                await form.close()
+            else:
+                # Starlette itself closes these on multipart parse violations;
+                # also close on cap overflow/disconnect/cancellation.
+                for temporary in getattr(parser, "_files_to_close_on_error", ()):
+                    temporary.close()
+        finally:
+            if lock is not None:
+                lock.release()
+
 
 
 @router.post("/cases/{case_id}/analyze")

@@ -8,7 +8,8 @@ from uuid import uuid4
 
 from sqlalchemy import delete, select, update
 
-from .db import Case, Login, Setting, Store, User, audit, now, password_hash
+from .db import Case, Login, Setting, Store, User, audit, matches, now, password_hash
+from .security import DEMO_PASSWORDS, automatic_demo_seed, bootstrap_account, production
 from .schemas import Meta
 
 logger = logging.getLogger("uvicorn.error")
@@ -44,17 +45,22 @@ class Jobs:
             if not db.get(Setting, "model"):
                 db.add(Setting(key="model"))
             if not db.scalar(select(User.id).limit(1)):
-                for role, default in [("doctor", "ArteryDemo1!"), ("admin", "ArteryAdmin1!")]:
-                    prefix = f"ARTERYLAB_{role.upper()}"
-                    name = os.getenv(prefix + "_USERNAME", role)
-                    password = os.getenv(prefix + "_PASSWORD", default)
-                    from .schemas import NewUser
-                    NewUser(username=name, password=password, role=role)
-                    db.add(User(username=name.strip(), password=password_hash(password), role=role))
+                records = [(role, *bootstrap_account(role)) for role in ("doctor", "admin")]
+                if production() and (records[0][1].casefold() == records[1][1].casefold()
+                                     or records[0][2] == records[1][2]):
+                    raise RuntimeError("生产医生与管理员必须使用不同账号与密码")
+                for role, name, password in records:
+                    db.add(User(username=name, password=password_hash(password), role=role))
                 db.flush()
-                if os.getenv("ARTERYLAB_SEED_DEMO", "1") != "0":
+                if automatic_demo_seed():
                     owner = db.scalar(select(User).where(User.role == "doctor"))
                     db.add(Setting(key="pending_demo", value=str(owner.id)))
+            elif production():
+                # Never expose a migrated local database with historical public demo
+                # passwords, even under a renamed/disabled account. No silent reset.
+                for account in db.scalars(select(User)):
+                    if any(matches(password, account.password) for password in DEMO_PASSWORDS):
+                        raise RuntimeError("现有账户包含公开演示密码；请使用全新的生产运行卷，不能对外启动")
             db.execute(delete(Login).where(Login.expires_at <= now()))
             interrupted = db.scalars(select(Case).where(Case.status.in_(["queued", "running"])))
             for item in interrupted:
@@ -62,7 +68,7 @@ class Jobs:
                 item.stage = "任务中断"
                 item.error = "服务重启，分析已中断，请重试"
                 audit(db, "system", "analysis.interrupted", item.id)
-            pending = db.get(Setting, "pending_demo")
+            pending = db.get(Setting, "pending_demo") if automatic_demo_seed() else None
             if pending:
                 doctor = db.get(User, int(pending.value))
         if pending:
@@ -130,18 +136,24 @@ class Jobs:
             raw = process(source, output, progress)
             meta = Meta.model_validate({**raw, "boxes": [], "model": None, "evaluated": False})
             check_files(output, meta.depth)
-            stage = "影像处理完成 · 未启用模型，未评估"
+            stage = "影像处理与密度信号筛查完成 · 未启用模型，未评估"
             if model:
                 message = "模型推理失败，请检查已选择的本地权重后重试"
                 with self.store.session.begin() as db:
                     db.execute(update(Case).where(Case.id == case_id)
-                               .values(progress=95, stage="YOLO 斑块检测"))
+                               .values(progress=95, stage="斑块候选识别与分类"))
                 weights = self.store.models()[model]
                 boxes = predict(output, weights)
-                meta = Meta.model_validate({**raw, "boxes": boxes, "model": model, "evaluated": True})
+                pipeline = raw.get("pipeline")
+                if pipeline:
+                    pipeline = {**pipeline, "detection": "yolo", "classification": "yolo",
+                                "exploratory_total": 0, "exploratory_truncated": False,
+                                "exploratory_method": None}
+                meta = Meta.model_validate({**raw, "boxes": boxes, "model": model, "evaluated": True,
+                                            "pipeline": pipeline, "exploratory": []})
                 if any(b.label not in {"钙化", "脂化", "纤维化"} for b in meta.boxes):
                     raise ValueError("未知类别")
-                stage = "影像处理与模型评估完成"
+                stage = "影像处理与三类模型推理完成 · 待独立验证"
             with self.store.session.begin() as db:
                 item = db.get(Case, case_id)
                 item.result, item.meta = output.name, meta.model_dump(mode="json")
@@ -150,7 +162,8 @@ class Jobs:
         except Exception as exc:
             shutil.rmtree(output, ignore_errors=True)
             if type(exc) is ValueError and str(exc).startswith(
-                ("DICOM", "NIfTI", "仅支持", "影像", "需单个", "轴位", "体素", "暂不")
+                ("DICOM", "NIfTI", "仅支持", "影像", "需单个", "轴位", "体素", "暂不",
+                 "请选择", "未能提取", "没有可重建", "高密度碎片过多", "前景过大", "中心线路径过短", "表面过于复杂")
             ):
                 message = str(exc)[:256]
             logger.warning("分析失败 %s (%s)", case_id, type(exc).__name__)

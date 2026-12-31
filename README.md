@@ -1,190 +1,145 @@
-# 脉图 ArteryLab
+<p align="center">
+  <img src="web/public/brand/arterylab-mark.svg" width="72" alt="脉图标志">
+</p>
+<h1 align="center">脉图 · ArteryLab</h1>
+<p align="center">冠状动脉 CTA 影像研究与复核工作站</p>
+<p align="center">
+  <a href="#快速启动">本机体验</a> ·
+  <a href="deploy/DEPLOY.md">云端部署</a> ·
+  <a href="docs/miniprogram-deploy.md">微信小程序</a> ·
+  <a href="research/README.md">YOLO 实验</a> ·
+  <a href="release/V0.4.md">版本记录</a>
+</p>
 
-冠状动脉 CTA 研究与复核工作站。本仓库包括 React 医生工作站、管理后台、FastAPI 后端、DICOM/NIfTI 影像处理、YOLO 研究实验、微信小程序和 Blender 三维教学模型。
+> **V0.4 · 科研教学工程版**：Web 医生工作站、管理后台、微信移动复核端、CTA 影像基础管线、三维教学图谱及病例网格重建。尚未完成真实标注斑块的独立评价；不能作为临床诊断、治疗决策或已获审批的医疗产品。
 
-**版本** V0.3 本地工程验证版，仅供科研教学。斑块检测尚无真实标注独立测试，不能用于临床诊断。公开 ImageCAS 开发样本参与过参数调整。合成训练只验证流程可运行。
+![入口与动态心脏展示](release/v0.4-screenshots/web-login.png)
 
-[V0.3 验收记录](release/V0.3.md) · [设计拆解与规格](docs/design-v0.3.md) · [离线改版对照](release/V0.3-compare.html) · [实机录屏](release/v0.3-exhibit/exhibit.webm) · [医生工作站截图](release/v0.3-screenshots/doctor.png) · [管理后台截图](release/v0.3-screenshots/admin.png) · [YOLO 实验说明](research/README.md) · [论文阶段稿](paper/main.pdf) · [演示脚本](paper/答辩演示.md)
+## 产品能力
 
-![医生工作站](release/v0.3-screenshots/doctor.png)
-
-## 获取和体验
-
-本机已有完整 V0.3 工作目录时直接执行下方快速启动。双击 [V0.3-compare.html](release/V0.3-compare.html) 可离线查看 14 组前后截图、四种屏幕宽度与教学及病例模型操作录像。保持 release 下各子目录相对位置不变。
-
-以下命令获取 **V0.3** 发布快照。原有 version_1.0 分支及标签保留不变，可继续复现旧版。
-
-    git clone --branch v0.3 https://github.com/2025ChenJiahao/graduation-design.git
-    cd graduation-design
-
-要获取 main 最新版，可省略 --branch v0.3；要复现旧版，可指定 --branch version_1.0。
-
-## Windows 快速启动
-
-安装 Python 3.12、Node.js 22.12 或 24、npm，以及支持 WebGL 2 的 Edge 或 Chrome。在项目根目录双击 start.cmd。脚本会按需创建 Python 环境、安装依赖、构建前端并启动工作站。
-
-浏览器打开 http://127.0.0.1:8765，点「医生演示」或「管理员演示」。手动登录也可使用下列本地演示账号。
-
-| 角色 | 账号 | 密码 |
+| Web 医生工作站 | Web 管理后台 | 微信小程序 |
 |---|---|---|
-| 医生 | doctor | ArteryDemo1! |
-| 管理员 | admin | ArteryAdmin1! |
+| 工作总览、影像阅片 | 运行概览与模型配置 | 医生登录、离线教学 |
+| 病例档案、影像导入 | 用户及角色权限 | 病例列表、任务状态 |
+| 分析任务、标记复核 | 任务监控与操作审计 | 切片、复核报告、重建预览 |
+| 报告中心、解剖图谱 | 系统统计 | 小脉研究助手 |
 
-Ctrl+C 可停止本机服务。演示密码是公开的，仅适合本机演示。服务只监听 127.0.0.1。
+医生端面向完整影像操作；小程序定位于移动复核、轻量查询和教学，而非在手机端执行大体积 CTA 重建。服务端校验用户及病例权限。项目使用统一图标、明亮的影像工作台、独立色彩层级、动态教学场景及处理过程动画。小脉提供领域知识和操作说明，支持配置外部模型接口；其回答不替代专业复核。
 
-## 前端、后端分别启动
+![合成 CTA 示例的影像阅片工作台](release/v0.4-screenshots/web-reader.png)
 
-在项目根目录打开两个 PowerShell 窗口。终端 A 创建环境并运行 FastAPI。
-
-    py -3.12 -m venv .venv
-    .venv/Scripts/python.exe -m pip install -r requirements.txt
-    .venv/Scripts/python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8765
-
-终端 B 安装 Web 依赖并启动前端开发服务器。
-
-    npm.cmd --prefix web ci
-    npm.cmd --prefix web run dev -- --host 127.0.0.1
-
-访问 http://127.0.0.1:5173。Vite 将 /api 请求代理到 127.0.0.1:8765。API 文档为 http://127.0.0.1:8765/api/docs。
-
-构建后由 FastAPI 提供前端页面的步骤如下。
-
-    npm.cmd --prefix web run build
-
-保留运行中的后端，再访问 http://127.0.0.1:8765。
-
-macOS/Linux 使用 python3.12 -m venv .venv、.venv/bin/python -m pip install -r requirements.txt 和 .venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8765。Web 依赖和开发服务器可分别用 npm --prefix web ci、npm --prefix web run dev -- --host 127.0.0.1。运行需要 Python 3.12、Node.js 22.12+ 或 24、npm 和支持 WebGL 2 的浏览器。
-
-## 演示路线
-
-1. 首页向下滚动或点「近看冠脉」。用「医生演示」进入工作总览，打开合成 CTA 病例，点示例标记跳至第 81 层。
-2. 查看轴位切片、分割叠加、带标记切片刻度和三维预览。点击「窄窗」再调节 WW / WL，点「默认」恢复。这里只对已裁剪到 −200 至 700 的 8 位 PNG 近似调窗，不能恢复原始 HU。
-3. 在三维视图显示中心线，再打开冠脉拉直视图。
-4. 保存复核报告，查看报告历史，使用浏览器打印为 PDF。
-5. 在病例档案检索、分析任务按状态过滤、报告中心查找病例。进入解剖图谱，滚动或点 01–03 切换观察点。点「自由拆解」或「交互查看」，勾选显隐，点名称聚焦，按方向键旋转。切层模型可调整 1–9 层。
-6. 退出并登录管理员演示，查看真实系统统计、账户权限、任务监控、模型设置和审计日志。
-
-顶栏「心脏示意」为独立的 Blender 教学模型。病例重建来源于当前病例的影像处理网格。
-
-### 独立验证病例三维重建
-
-用医生账号点「导入影像」，选择获授权且已脱敏的完整 NIfTI 或同一序列的多张 DICOM，填写研究编号并确认导入。点击「开始分析」，完成后进入「三维重建」→「Blender 重建模型」。首次由本机 Blender 转换该次分析生成的 mesh.json，之后可旋转、缩放或下载 GLB。没有可用网格时检查影像与处理结果，不会显示教学模型。单张普通图片不能精确复原个体解剖。
-
-### 编辑教学模型
-
-四个独立场景见 [art](art/)，文件名以 exhibit- 开头。网页直接读取 [已导出的模型和预览](web/public/exhibit/)，无需预装 Blender 就能操作图谱。若需重新生成，用本机 Blender 5.3 在根目录执行以下命令。重新生成将改写对应的新版场景和导出资产，请先另存手工修改。
-
-    & 'E:\Program Files\Blender Foundation\Blender 5.3\blender.exe' --background --factory-startup --python-exit-code 1 --python art/exhibit.py
-    Copy-Item web/public/exhibit/heart.webp miniprogram/src/assets/specimen.webp
-    npm.cmd --prefix web run build
-
-路径按实际安装位置替换。仅重建一项可在 Blender 命令最后加 `-- plaque` 等参数。脚本继承 art/heart-editorial.blend，V0.2 原始资产仍保留。
-
-## 项目目录
-
-| 路径 | 功能 |
+| 交互式解剖图谱 | 病例三维重建 |
 |---|---|
-| backend | FastAPI、认证、角色权限、病例、分析队列、复核报告和操作审计 |
-| imaging | DICOM/NIfTI、LPS 坐标、分割候选、中心线、网格和 CPR |
-| research | 患者级拆分、YOLO 基线/P2 实验、评价、绘图和推理 |
-| web | React、TypeScript、Tailwind、Cornerstone、vtk.js、Three.js |
-| miniprogram | 微信医生端登录、病例、状态、切片和报告查阅 |
-| art | Blender 教学场景和患者网格转换脚本 |
-| paper | 学校格式材料、LaTeX 阶段稿和答辩演示 |
-| release | 版本记录和测试截图 |
-| start.cmd | Windows 启动前后端 |
-| verify.cmd | Windows 运行完整复验 |
+| ![教学心脏](release/v0.4-screenshots/atlas.png) | ![合成病例网格](release/v0.4-screenshots/web-case-render.png) |
+| 管理后台 | 小程序重建预览（本地模拟演示） |
+| ![运行与模型管理](release/v0.4-screenshots/web-admin-models.png) | ![移动端](release/v0.4-screenshots/mini.png) |
 
-医生只访问本人病例。管理员管理用户、权重配置和系统审计。权限由后端校验。
+所有上图均来自本地工程演示，使用合成病例；移动端示意不是公开上线证明。
 
-## 数据、账户和模型
+## 影像与实验管线
 
-SQLite 默认数据库在 .runtime/arterylab.db，影像和分析结果在 .runtime/images/。程序首次启动创建演示账户和合成病例。数据库、原始影像、权重、密钥和本机 .env 文件均不应提交到仓库。
+```mermaid
+flowchart LR
+  A["授权脱敏 CTA<br/>DICOM / NIfTI"] --> B["体数据读取<br/>空间坐标与强度"]
+  B --> C["基础候选分割<br/>中心线与切片"]
+  C --> D["候选标记及 CPR"]
+  C --> E["病例网格转换<br/>GLB + PNG"]
+  F["可信 YOLO 权重<br/>后续独立标注训练"] -.-> D
+  D --> G["医生复核与报告"]
+  E --> G
+  G --> H["Web / 微信移动复核"]
+```
 
-初次初始化可用的配置项：
+- 单张普通二维图片不能准确复原特定患者的三维解剖。病例三维模型必须来自该病例体数据处理产生的网格；教学图谱则独立存在。
+- 未配置可信斑块权重时仅展示基础候选与未评估状态，不把启发式密度判断当作训练模型诊断。
+- ImageCAS 首个开发样本参与过调参，记录 Dice 0.43265；不是独立测试成绩，也没有三类斑块框标签。合成训练只用于验证流程，不行使医学评价。
+- 真实研究需要授权、脱敏、患者级数据拆分、人工复核标签、独立测试，以及论文指标的可重复实验。详见 [CTA 基线](docs/cta-baseline.md)、[实验文档](research/README.md) 和 [产品边界](docs/product-scope.md)。
 
-- ARTERYLAB_RUNTIME 指定数据库及影像目录。
-- ARTERYLAB_WEIGHTS 指定可信本地权重目录，默认 weights/。
-- ARTERYLAB_DOCTOR_USERNAME、ARTERYLAB_DOCTOR_PASSWORD 设置首次创建的医生账户。
-- ARTERYLAB_ADMIN_USERNAME、ARTERYLAB_ADMIN_PASSWORD 设置首次创建的管理员账户。
-- ARTERYLAB_SEED_DEMO=0 关闭首次启动的合成病例。
-- DATABASE_URL 可连接 PostgreSQL，例如 postgresql+psycopg://user:password@localhost:5432/arterylab。
-- ARTERYLAB_BLENDER 指定本机 Blender 可执行文件的绝对路径。
+## 快速启动
 
-账户只在空数据库初始化时创建，改动环境变量不会重设已有密码。
+要求：Python 3.12、Node.js 22.12+（或 24）、npm、支持 WebGL 2 的浏览器。Blender 仅在重新制作教学场景或转换病例网格时需要，已导出的教学资产可直接查看。
 
-教学场景 art/heart.blend、art/heart-editorial.blend 和 art/atlas.py 不包含患者数据。患者三维网格取自已分析病例，Blender 转换产物写入该病例的私有结果目录。未配置 Blender 时 vtk.js 三维查看仍可用。
+```powershell
+git clone https://github.com/2025ChenJiahao/graduation-design.git
+cd graduation-design
+.\start.cmd
+```
 
-## ImageCAS 开发样本
+打开 [http://127.0.0.1:8765](http://127.0.0.1:8765)，使用「医生演示」或「管理员演示」。本机配置仅用于回环演示，**不要将演示账户、数据库或默认密码用于互联网**。Ctrl+C 结束服务。
 
-确认遵循数据集使用条件后，从 ImageCAS 下载首例：
+分别开发前后端（Windows）：
 
-    .venv/Scripts/python.exe -m research.imagecas_sample
+```powershell
+py -3.12 -m venv .venv
+.venv/Scripts/python.exe -m pip install -r requirements.txt
+.venv/Scripts/python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8765
+# 另一个终端
+npm.cmd --prefix web ci
+npm.cmd --prefix web run dev -- --host 127.0.0.1
+```
 
-文件下载至被忽略的 data/imagecas/，包含 1.img.nii.gz 和 1.label.nii.gz。将影像通过 Web 医生工作站导入。完成分析后，用结果目录和同一病例标注计算掩膜指标：
+开发页面为 http://127.0.0.1:5173；Vite 代理 /api 到后端。生产前端运行 `npm --prefix web run build` 后由 FastAPI 提供。Linux/macOS 本地环境使用 `python3.12 -m venv .venv` 与 `.venv/bin/python`。
 
-    .venv/Scripts/python.exe -m research.validate_case .runtime/images/病例ID/结果ID data/imagecas/1.label.nii.gz
+### 推荐演示路线
 
-首例参与过调参，项目记录 Dice 0.43265，不是独立测试成绩。该数据没有三类斑块框标签，不能据此得出斑块检测结果。数据集入口为 https://www.kaggle.com/datasets/xiaoweixumedicalai/imagecas 。
+1. 登录页观看动态心脏，医生演示进入合成 CTA。
+2. 切换轴位切片、标记、窗口、分割叠加、CPR；窗口仅对已裁剪 8 位 PNG 近似调整，不恢复原始 HU。
+3. 经授权的脱敏完整体数据可导入、运行分析、生成三维 GLB 与渲染图；无网格时不会用教学模型冒充病例。
+4. 保存复核报告，查看病例、任务、报告历史及解剖图谱。
+5. 试用小脉研究助手；切换管理员体验账户、模型与审计。
+6. 小程序查看病例、进展、切片、报告和已生成模型预览，或使用不联网的离线教学。
 
-## 训练和评价
+## 云端部署与数据持久化
 
-数据清单、患者划分、合成样例、训练和真实标注实验步骤见 research/README.md。帮助命令：
+推荐 Linux x86_64 云服务器，Docker Compose 单实例 FastAPI + Caddy 自动 HTTPS，持久化数据库、影像和产物。Web 与小程序使用同一 HTTPS 服务和 API。基础镜像不安装大型推理或渲染组件；需要病例 GLB/PNG 时按部署手册启用 Blender，真实 YOLO 推理则待可信权重就绪后启用并验证。部署细节及恢复命令见 [Docker 部署指南](deploy/DEPLOY.md)，购买/备案/容量规划见 [服务器选择](docs/server-selection.md)。
 
-    .venv/Scripts/python.exe -m research.dataset --help
-    .venv/Scripts/python.exe -m research.experiment --help
-
-正式实验需要获得授权、完成脱敏、核对三类定义并人工复核的冠脉 CTA 标注。没有可信的本地权重时，病例保持「未评估」。已完成的合成试跑没有命中验证样本目标。
+- 小规模工程演示：2 核 4 GB 起，完整流程建议 4 核 8 GB / 120 GB SSD 起；实际影像规模与并发须压测，模型训练 GPU 单独按需租用。
+- 公网部署不使用本机 .runtime 数据；首次创建全新私有数据库和强随机凭据，持久卷随容器重启保留。外部助手默认不转发研究内容。
+- 网站允许访问不代表所有人拥有病例/管理员权限。仅开放合成匿名教学示例；不接受真实患者数据公开上传。生产发布需核实网站、微信小程序备案及业务资质。
+- 自托管模板不是已上线服务，仍需真实域名、云主机、证书、备份与端到端测试。
 
 ## 微信小程序
 
-微信开发者工具导入 miniprogram/。当前 AppID 是 touristappid，配置供开发演示。开发者工具本机 API 地址是 http://127.0.0.1:8765/api。真机中的 127.0.0.1 是手机自身。
+微信开发者工具导入 `miniprogram/`；游客配置和本机 API 用于开发测试。真机回环地址指向手机自身，不会连接电脑。纯离线教学无需后端。在发布真实小程序前，请使用官方 AppID 与合法 HTTPS API 域名，按 [构建与上线指南](docs/miniprogram-deploy.md) 设置、编译和预览。请勿提交 AppSecret、真实 AppID 私有配置、登录令牌或临时预览二维码。真机预览与正式上线不同。
 
-本机真实 AppID 的独立预览副本已编译，并曾成功生成微信官方临时真机预览二维码。公开仓库保留游客配置，不提交真实 AppID、AppSecret、登录状态或预览二维码。使用有相应开发权限的账号登录开发者工具，在 PowerShell 中执行：
+## 仓库结构
 
-    $env:WECHAT_APP_ID = 'wx替换为自己的AppID'
-    node miniprogram/prepare-preview.cjs
+| 路径 | 职责 |
+|---|---|
+| `backend/` | FastAPI、认证、角色权限、病例、任务、报告与审计 |
+| `imaging/` | DICOM/NIfTI、坐标、候选分割、中心线与网格 |
+| `research/` | 患者级拆分、YOLO 基线/P2、训练及评价 |
+| `web/` | React / TypeScript / Vite 医生与管理工作站 |
+| `miniprogram/` | 微信原生页面、离线教学和移动复核 |
+| `art/` | 可编辑教学场景、三维建模与渲染脚本 |
+| `deploy/` | Linux 容器部署、安全默认配置与持久化 |
+| `docs/` | 设计、产品、助手、研究及部署说明 |
+| `release/` | 版本记录与合成数据演示截图 |
 
-将 `.runtime/wechat-v03` 导入微信开发者工具。登录页的「离线教学」可在没有 HTTPS 服务及合法域名时浏览 13 张合成切片、预设标记及两版教学报告，无需登录且不发出网络请求。若要在真机使用医生登录和实际病例，仍需已授权的 HTTPS 测试 API 和 request 合法域名；将 miniprogram/src/config.js 中 baseUrl 改为该服务地址（保留 /api），再构建预览副本。真机不使用电脑回环地址。小程序面向医生，管理员请使用 Web 后台。
+## 数据和可重复验证
 
-确认编译成功后，点击微信开发者工具右上角「预览」，让具备相应权限的微信用户扫描工具实时生成的二维码，按工具显示的有效期扫码，先体验离线教学切片和报告；连接获授权的 HTTPS 服务后再测试医生登录及真实接口。不要将临床数据、访问令牌或数据库放入预览包。当前没有开放公网访问。
+本机 SQLite 和影像默认位于 `.runtime/`；可配置 `ARTERYLAB_RUNTIME`、`ARTERYLAB_WEIGHTS`、`ARTERYLAB_BLENDER`。数据库及原始影像、权重、私有环境文件、学校材料初稿和整段演示录像不进入新版本公开提交。生产首次初始化账户需强随机凭据；环境变量不重置已有账户密码。
 
-## 自动复验
+```powershell
+.\verify.cmd
+```
 
-Windows 可双击 verify.cmd。也可在根目录按顺序执行：
+测试包括 Python 后端和影像研究、前端构建、浏览器交互和响应式布局、真实工具生成合成病例模型、图谱动效、助手、微信编译及模拟接口联调。详见 [V0.4 验证记录](release/V0.4.md)。自动化不等于真实病例评价，也不等于微信真机发布验收。
 
-    .venv/Scripts/python.exe -m pytest backend imaging research -q
-    .venv/Scripts/python.exe -m pip check
-    npm.cmd --prefix web run build
-    node web/tests/smoke.mjs
-    npm.cmd --prefix miniprogram ci
-    node miniprogram/tests/compile.js
-    .venv/Scripts/python.exe miniprogram/tests/integration.py
+研究工具入口：
+```powershell
+.venv/Scripts/python.exe -m research.dataset --help
+.venv/Scripts/python.exe -m research.experiment --help
+```
 
-浏览器和接口测试使用隔离的合成演示数据。小程序自动化模拟微信请求后连接本机 FastAPI，不会修改默认病例数据库。自动测试不能替代独立真实病例评价或真机验收。
+## 版本历史
 
-XeLaTeX 编译论文阶段稿：
+- [V0.4 · 双端设计、影像流程及云部署准备](release/V0.4.md)
+- [V0.3 · 交互图谱与本地工程版](release/V0.3.md)
+- [V0.2](release/V0.2.md) · [V0.1](release/V0.1.md)
 
-    cd paper
-    xelatex -halt-on-error -interaction=nonstopmode main.tex
-    xelatex -halt-on-error -interaction=nonstopmode main.tex
-    cd ..
+设计细节：[设计精度](docs/design-precision.md) · [小脉助手](docs/companion.md) · [V0.3 设计记录](docs/design-v0.3.md)。
 
-### V0.3 额外复验
+---
 
-以下命令在项目根目录执行。先运行 verify.cmd 保证构建完成。两个脚本自动启动隔离库和 Edge，结果保存到终端打印的 .runtime 子目录。录屏测试需要 Blender 和 Playwright 的 FFmpeg。
-
-    node web/tests/layout.mjs
-    $env:PLAYWRIGHT_SKIP_BROWSER_GC='1'
-    node web/node_modules/playwright/cli.js install ffmpeg
-    node web/tests/exhibit.mjs
-
-## 发布记录
-
-- [V0.3 发布和复验结果](release/V0.3.md)
-
-- [V0.2 发布和复验结果](release/V0.2.md)
-- [V0.1 初版验收](release/V0.1.md)
-- [医生工作站](release/v0.3-screenshots/doctor.png)
-- [管理员概览](release/v0.3-screenshots/admin.png)
-- [五分钟答辩演示](paper/答辩演示.md)
+科研教学项目 · 真实临床应用和医学性能尚未验证。

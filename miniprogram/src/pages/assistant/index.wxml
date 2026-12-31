@@ -1,0 +1,27 @@
+<view class="page assistantPage">
+  <view class="assistantHero">
+    <view class="assistantCopy"><view class="eyebrow">ARTERYLAB / COMPANION</view><view class="h1">你好，我是小脉</view><view class="fine">{{offline ? '离线知识指引 · 不访问服务器' : '默认内置科研指南 · 快速响应'}}</view></view>
+    <image src="/assets/companion.png" mode="aspectFit"/>
+  </view>
+  <view class="notice">仅提供操作和科研学习帮助，不用于诊断。请勿输入姓名、证件号、病例影像或其他身份信息。</view>
+  <view class="sectionHead spread"><text class="h2">能力卡</text><text class="fine">选择提问方向</text></view>
+  <view class="skills">
+    <view wx:for="{{skills}}" wx:key="key" class="skill {{skill === item.key ? 'skillOn' : ''}}">
+      <button class="skillTitle" bindtap="chooseSkill" data-skill="{{item.key}}">{{item.title}}<text>{{skill === item.key ? ' ✓' : ''}}</text></button>
+      <button class="skillAsk" bindtap="example" data-skill="{{item.key}}" disabled="{{busy}}">{{item.ask}} <text>↗</text></button>
+    </view>
+  </view>
+  <view class="sectionHead spread"><text class="h2">对话</text><text class="fine">本页会话 · 不保存历史</text></view>
+  <view wx:if="{{!messages.length}}" class="panel welcome">从上面的能力卡开始，或输入一个研究问题。</view>
+  <view wx:for="{{messages}}" wx:key="key" class="message {{item.role === 'you' ? 'mine' : 'theirs'}}">
+    <text class="messageRole">{{item.role === 'you' ? '我' : '小脉'}}</text><text class="messageText">{{item.text}}</text>
+    <text wx:if="{{item.source}}" class="fine">{{item.source}}</text>
+  </view>
+  <view wx:if="{{busy}}" class="panel fine">正在准备回答…</view>
+  <view wx:if="{{error}}" class="notice">{{error}}</view>
+  <view class="compose panel">
+    <textarea value="{{question}}" bindinput="type" disabled="{{busy}}" placeholder="输入一个操作或科研学习问题" maxlength="250" auto-height/>
+    <view class="spread"><text class="fine">{{question.length}} / 250</text><button class="send" bindtap="send" disabled="{{busy || !question.length}}">发送 <text>↑</text></button></view>
+  </view>
+  <view class="footer">移动端使用内置指南 · 模型服务配置请在 Web 工作站操作</view>
+</view>

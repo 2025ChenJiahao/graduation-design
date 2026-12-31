@@ -13,6 +13,7 @@ from .db import (
     password_hash, token_hash,
 )
 from .schemas import Activation, Credentials, ModelSelection, NewUser
+from .security import production, strong_password
 
 router = APIRouter()
 bearer = HTTPBearer(auto_error=False)
@@ -57,7 +58,10 @@ def public(user):
 
 
 @router.post("/login")
-def login(body: Credentials, store: Database):
+def login(body: Credentials, store: Database, request: Request):
+    if production():
+        address = request.client.host if request.client else "unknown"
+        request.app.state.login_throttle.acquire(address)
     with store.session.begin() as db:
         user = db.scalar(select(User).where(User.username == body.username).with_for_update())
         if user and matches(body.password, user.password) and user.active:
@@ -92,6 +96,8 @@ def users(admin: Admin, store: Database):
 
 @router.post("/admin/users")
 def add_user(body: NewUser, admin: Admin, store: Database):
+    if production() and not strong_password(body.password, body.username):
+        raise HTTPException(422, "生产账号需至少20位、内容丰富且与用户名不同的独立密码")
     try:
         with store.session.begin() as db:
             user = User(username=body.username, role=body.role, password=password_hash(body.password))

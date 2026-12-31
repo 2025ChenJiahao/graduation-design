@@ -1,4 +1,4 @@
-import { lazy, memo, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
+import { memo, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Activity, ArrowUpRight, Boxes, Check, CircleAlert, CircleCheck, CircuitBoard, Clock3, FileCheck2, FolderOpen, ListChecks, LogIn, LogOut, Search, ShieldCheck, Stethoscope, UserPlus, Users, Workflow } from 'lucide-react'
 import { api, date, message, type User } from './api'
 import { Confirm, Modal, Refresh, useActiveNav } from './Controls'
@@ -8,7 +8,6 @@ type Model = { name:string; active:boolean }
 type Log = { created_at:string; username:string; action:string; detail:string }
 type Operation = { kind:'user'; person:User } | { kind:'model'; name:string }
 
-const Heart=lazy(()=>import('./Heart'))
 const tabs=[{title:'账号权限',icon:Users},{title:'模型管理',icon:CircuitBoard},{title:'操作日志',icon:ListChecks},{title:'任务监控',icon:Workflow}]
 const actionTitles:Record<string,string>={
   'login':'登录系统', 'login.failed':'登录失败', 'logout':'退出系统', 'user.enable':'启用账号', 'user.disable':'停用账号', 'user.create':'创建账号',
@@ -37,8 +36,8 @@ const Flow=memo(function Flow(){
   </svg>
 })
 
-function Overview({stats,enabled,time,refresh,busy,studio}:{
-  stats?:Stats;enabled:number;time:string;refresh:()=>void;busy:boolean;studio:()=>void
+function Overview({stats,enabled,time,refresh,busy,studio,tab}:{
+  stats?:Stats;enabled:number;time:string;refresh:()=>void;busy:boolean;studio:()=>void;tab:number
 }){
   const data=[
     {title:'病例总量',value:stats?.cases,icon:FolderOpen},
@@ -48,9 +47,8 @@ function Overview({stats,enabled,time,refresh,busy,studio}:{
   ]
   return <section className="overview">
     <Flow/>
-    <button className="heartPortal" aria-label="查看心脏交互模型" title="心脏交互示意" onClick={studio}>
-      <Suspense fallback={null}><Heart mini/></Suspense>
-    </button>
+    <div className="adminStudioArt" aria-hidden="true"><img src={'/exhibit/studio-'+(['access','engine','audit','monitor'][tab])+'.webp'} alt=""/></div>
+    <button className="adminStudioLink" title="心脏交互示意" onClick={studio}><Activity/>心脏示意 <ArrowUpRight/></button>
     <div className="row"><h1>运行概览</h1>
       <Refresh label="刷新" busy={busy} onClick={refresh}/>
       <small aria-live="polite">{busy?'正在更新…':time && '更新于 '+time}</small>
@@ -224,7 +222,7 @@ export default function Admin({user,studio}:{user:User;studio:()=>void}) {
   return <main className="admin">
     <nav ref={nav} className="adminRail rail moduleNav" aria-label="管理模块"><small>系统管理</small>{[0,1,3,2].map(i=>{const {title,icon:Icon}=tabs[i];return <button key={i} aria-current={i===tab?'page':undefined} onClick={()=>select(i)}><Icon/>{title}</button>})}</nav>
     <div className="operations"><div className="crumb">系统管理　 /　 <strong>{tabs[tab].title}</strong></div>
-    <Overview {...{stats,enabled:users.filter(person=>person.active).length,time,refresh:()=>refresh(),busy,studio}}/>
+    <Overview {...{stats,enabled:users.filter(person=>person.active).length,time,refresh:()=>refresh(),busy,studio,tab}}/>
     <div className="adminLedger"><h2>{tabs[tab].title}</h2><small>{!stats?(error?'同步失败':'正在同步…'):[users.filter(u=>u.active).length+' / '+users.length+' 个账号已启用',models.find(m=>m.active)?.name||'仅处理影像',logs.length+' 条近期记录',stats.running+' 个进行中 · '+stats.failed+' 个失败'][tab]}</small></div>
     {!adding && !operation && feedback}
     <div className={'controlGrid'+(tab>=2?' wide':'')}>

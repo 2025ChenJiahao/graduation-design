@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 from PIL.PngImagePlugin import PngInfo
 
 from .geometry import cpr, segment, surface
+from .exploratory import METHOD, screen
 from .loaders import read_volume
 from .phantom import phantom
 
@@ -35,6 +36,7 @@ def process(source: Path | None, output: Path, progress: Callable[[int, str], No
     if output.exists() and (not output.is_dir() or output.is_symlink() or any(output.iterdir())):
         raise ValueError("影像输出目录必须为空")
     demo = source is None
+    exploratory, total = [], 0
     if demo:
         progress(3, "合成演示 · 生成心脏及冠脉体模")
         volume, field, line, box = phantom()
@@ -50,8 +52,11 @@ def process(source: Path | None, output: Path, progress: Callable[[int, str], No
     prefix = "合成演示 · " if demo else ""
     progress(48, prefix + "重建三维表面")
     points, faces = surface(field, volume.affine)
-    progress(63, prefix + "沿中心线拉直")
+    progress(60, prefix + "沿中心线拉直")
     straightened = cpr(volume, line)
+    if not demo:
+        progress(67, "密度信号筛查（研究规则，未验证）")
+        exploratory, total = screen(volume, mask)
     depth, height, width = volume.data.shape
     output.mkdir(parents=True, exist_ok=True)
     mesh = {"points": _flat(points), "faces": faces.ravel().tolist(), "line": _flat(line)}
@@ -68,5 +73,15 @@ def process(source: Path | None, output: Path, progress: Callable[[int, str], No
         _window(plane, demo).save(output / f"slice_{i}.png", pnginfo=info, compress_level=2)
         Image.fromarray(mask[i].astype("uint8") * 255).save(output / f"mask_{i}.png", pnginfo=info)
     progress(100, prefix + "影像处理完成 · 未评估")
+    foreground = int(np.count_nonzero(mask))
+    pipeline = dict(source="synthetic" if demo else "dicom" if Path(source).is_dir() else "nifti",
+                    segmentation="synthetic" if demo else "heuristic",
+                    detection="synthetic" if demo else "exploratory",
+                    classification="synthetic" if demo else "density",
+                    foreground_voxels=foreground,
+                    foreground_mm3=round(foreground * abs(float(np.linalg.det(volume.affine[:3, :3]))), 4),
+                    exploratory_total=total, exploratory_truncated=total > len(exploratory),
+                    exploratory_method=None if demo else METHOD)
     return dict(width=width, height=height, depth=depth, spacing=volume.spacing.tolist(),
-                center=center, boxes=boxes, evaluated=False, model=None)
+                center=center, boxes=boxes, evaluated=False, model=None,
+                pipeline=pipeline, exploratory=exploratory)

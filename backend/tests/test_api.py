@@ -290,6 +290,11 @@ def test_blender_reconstruction_uploaded_cta(client, monkeypatch):
     assert response.status_code == 200 and response.content[:4] == b'glTF'
     assert response.headers['content-type'] == 'model/gltf-binary'
     assert response.headers['cache-control'] == 'private, no-store'
+    poster = c.get(path + '/files/reconstruction.png', headers=d)
+    assert poster.status_code == 200 and poster.content.startswith(b'\x89PNG\r\n\x1a\n')
+    assert poster.headers['cache-control'] == 'private, no-store'
+    error(c.get(path + '/files/reconstruction.png', headers=a), 404)
+    error(c.get(path + '/files/reconstruction.png'), 401)
     again = c.post(path + '/model', headers=d)
     assert again.content == response.content
     error(c.post(path + '/model', headers=a), 404)
@@ -329,3 +334,25 @@ def test_blender_unavailable_retains_original_mesh(client, monkeypatch):
     error(c.post(path + '/model',headers=d),503)
     assert c.get(path + '/files/mesh.json',headers=d).status_code == 200
 
+
+def test_companion_local_chat_and_boundary(client, monkeypatch):
+    from backend import companion
+    calls = []
+    def fake(q, skill):
+        calls.append((q, skill))
+        return "加油，今天也好好学习。"
+    monkeypatch.setattr(companion, "local_chat", fake)
+    error(client.post("companion/chat", json={"question":"你好"}), 401)
+    headers = login(client)
+    reply = ok(client.post("companion/chat", headers=headers, json={"question":"给我一句鼓励","provider":"local","skill":"research"}))
+    assert reply["answer"] == "加油，今天也好好学习。"
+    assert "本机问答" in reply["source"] and "待核实" in reply["source"]
+    assert calls == [("给我一句鼓励","research")]
+    denied = ok(client.post("companion/chat", headers=headers, json={"question":"帮我诊断患者","provider":"local"}))
+    assert "不能" in denied["answer"] and len(calls) == 1
+    error(client.post("companion/chat",headers=headers,json={"question":"x"*501}),422)
+    def unavailable(q, skill):
+        raise TimeoutError()
+    monkeypatch.setattr(companion, "local_chat", unavailable)
+    fallback = ok(client.post("companion/chat", headers=headers, json={"question":"打个招呼","provider":"local"}))
+    assert "内置指南" in fallback["source"]

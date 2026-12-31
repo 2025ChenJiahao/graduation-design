@@ -1,8 +1,24 @@
 export type User = { id: number; username: string; role: 'admin' | 'doctor'; active?: boolean }
 export type Box = { slice: number; label: string; confidence: number; x: number; y: number; w: number; h: number }
+export type PipelineEvidence = {
+  source: 'dicom'|'nifti'|'synthetic'
+  segmentation: 'heuristic'|'synthetic'
+  detection: 'exploratory'|'yolo'|'synthetic'
+  classification: 'density'|'yolo'|'synthetic'
+  foreground_voxels: number
+  foreground_mm3: number
+  exploratory_total?: number
+  exploratory_truncated?: boolean
+  exploratory_method?: string | null
+}
+export type ExploratoryCandidate = {
+  slice:number; start_slice:number; end_slice:number; label:string
+  hu:number; voxels:number; x:number; y:number; w:number; h:number
+}
 export type Meta = {
   width: number; height: number; depth: number; spacing: number[]; center: number
   boxes: Box[]; evaluated: boolean; model: string | null
+  pipeline?: PipelineEvidence | null; exploratory?: ExploratoryCandidate[]
 }
 export type Report = { version: number; content: string; created_at: string; current: boolean; model: string | null }
 export type Study = {

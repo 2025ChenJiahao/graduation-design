@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Activity, ArrowRight, Eye, EyeOff, LockKeyhole, LogOut, ShieldCheck, Stethoscope, UserRound, Orbit, X, Keyboard, FlaskConical } from 'lucide-react'
+import { ArrowRight, Eye, EyeOff, LockKeyhole, LogOut, ShieldCheck, Stethoscope, UserRound, Orbit, X, Keyboard, FlaskConical } from 'lucide-react'
 import { Modal } from './Controls'
 import { api, message, token, type User } from './api'
 import Doctor from './Doctor'
@@ -12,11 +12,16 @@ import './admin.css'
 import './type/typography.css'
 import './product.css'
 import './edition.css'
+import './precision.css'
+import './palette.css'
+import './rendered-studio.css'
+import './atlas-studio.css'
+import './interface-design.css'
 
 const Heart = lazy(()=>import('./Heart'))
 
 function Brand() {
-  return <div className="brand"><Activity strokeWidth={2.6} size={34}/><b>脉图</b><span>ArteryLab</span></div>
+  return <div className="brand"><img className="brandMark" src="/brand/arterylab-mark.svg" alt="" width={36} height={36}/><b>脉图</b><span>ArteryLab</span></div>
 }
 
 function Login({ enter, notice }: { enter: (user: User) => void; notice: string }) {
@@ -43,7 +48,7 @@ function Login({ enter, notice }: { enter: (user: User) => void; notice: string 
   const portal=useRef<HTMLElement>(null)
   function chapter(){
     const el=portal.current!
-    if(el.scrollHeight===el.clientHeight){closeUp(!detail);return}
+    if(innerWidth<=880||el.scrollHeight<=el.clientHeight){el.style.setProperty('--tour',detail?'0':'1');closeUp(!detail);return}
     el.scrollTo({top:detail?0:el.scrollHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
   }
   return <main className={'login'+(detail?' closeUp':'')} ref={portal} onScroll={e=>{
@@ -55,16 +60,20 @@ function Login({ enter, notice }: { enter: (user: User) => void; notice: string 
     }
   }}>
     <section className="cover">
+      <div className="atlasScenery" aria-hidden="true"><div className="atlasEtching"/><div className="atlasSculpture"/><div className="atlasGrain"/><div className="atlasLight"/></div>
       <Brand/><small className="plateIndex">CARDIAC ATLAS　 /　0{detail?2:1}</small>
       <Suspense fallback={<div className="specimen"/>}><Heart detail={detail}/></Suspense>
-      <div className="coverCaption" key={Number(detail)}>
+      <div className="coverCaption">
         <small>冠状动脉 CTA　 /　科研教学</small>
-        <h1>{detail?'冠脉近观':'冠脉影像工作站'}</h1>
-        <p>{detail?'观察前降支与回旋支的走行。':'从断层影像，到三维结构。'}</p>
+        <div className="atlasCaptionStack">
+          <div className="atlasCaptionWhole" aria-hidden={detail}><h1>冠脉斑块影像工作站</h1><p>从断层影像，到三维结构与斑块复核。</p></div>
+          <div className="atlasCaptionDetail" aria-hidden={!detail}><h1>冠脉近观</h1><p>观察前降支与回旋支的走行。</p></div>
+        </div>
         <button className="tourLink" onClick={chapter}>{detail?'返回全貌':'近看冠脉'}<ArrowRight/></button>
       </div>
     </section>
     <section className="access">
+      <div className="accessSculpture" aria-hidden="true"/>
       <form onSubmit={submit}>
         <div className="deskLabel">ARTERYLAB　 /　 ACCESS</div><h2>登录脉图</h2><p>使用医生或管理员账号进入工作站</p>
         <label>账号<div className="field"><UserRound/><input name="username" placeholder="请输入账号" autoComplete="username" required/></div></label>

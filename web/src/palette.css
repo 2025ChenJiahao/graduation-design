@@ -1,0 +1,171 @@
+/* ArteryLab / mineral editorial palette
+ * Neutral paper carries information. Petrol is the action color.
+ * Slate, moss and clay identify archive, processing and review, not pathology.
+ * CT pixels and existing anatomical/measurement overlays are deliberately unchanged.
+ */
+:root{
+ --al-paper:#f6f3ed;--al-white:#fffdf9;--al-surface:#f0efea;--al-rule:#d8dcd8;
+ --al-ink:#242f30;--al-secondary:#526261;--al-petrol:#235b56;--al-petrol-hover:#194641;
+ --al-petrol-soft:#dcece8;--al-petrol-line:#a8c9c2;
+ --al-archive:#e8eff1;--al-archive-ink:#34545f;--al-archive-edge:#c8d7db;--al-archive-active:#d6e4e9;
+ --al-task:#e5eee8;--al-task-ink:#385c49;--al-task-edge:#c6d7cc;--al-task-active:#d4e5d9;
+ --al-review:#f3e8df;--al-review-ink:#744c3e;--al-review-edge:#dfcfc1;--al-review-active:#ebd7c7;
+ --al-copper:#a2533e;--al-amber:#926121;--al-error:#a43c37;--al-success:#356846;
+ --al-graphite:#202c30;--al-night:#182226;--al-night-surface:#253439;--al-night-line:#405257;--al-night-ink:#eef4f1;--al-night-muted:#b6c6c7;
+}
+.login,.login .access{background:var(--al-paper);color:var(--al-ink)}
+.login .access form,.login .access label,.login .access .field input{color:var(--al-ink)}
+.login .access p,.login .access footer,.login .deskLabel,.login .access .rule{color:var(--al-secondary)}
+.login .access .field{background:var(--al-white);border-color:var(--al-rule);color:var(--al-secondary)}
+.login .access .field input::placeholder{color:#697977}
+.login .access .field:focus-within{border-color:var(--al-petrol)}
+.login .access .primary{background:var(--al-petrol);color:var(--al-white)}
+.login .access .primary:hover:enabled{background:var(--al-petrol-hover)}
+.login .access .demo button{color:var(--al-petrol);border-color:var(--al-rule)}
+.login .access .demo button:hover{background:var(--al-petrol-soft);border-color:var(--al-petrol-line)}
+/* Keep the already-approved atmospheric login hero; shift the underlying light toward metal. */
+.login .cover{background:radial-gradient(ellipse at 58% 40%,#516868,#233e41 51%,#15262a 95%)!important}
+.login .cover .brand svg{color:#c9dfdb}
+.login .cover .modelControls{background:#162c30ce;border-color:#bcd5d357}
+.shell{--accent:var(--al-petrol);--warm:var(--al-copper)}
+.shell header{background:var(--al-graphite);border-color:var(--al-night-line);color:var(--al-night-ink)}
+.shell header .brand svg{color:#b4d3cc}
+.shell .rail{background:var(--al-night);border-color:var(--al-night-line)}
+.shell .rail small{color:#a7baba}
+.shell .rail button{color:#d5e1df}
+.shell .rail button[aria-current],.shell .rail button:hover{background:#30494c;color:var(--al-white)}
+.shell .rail button[aria-current]:after{background:#d8ad88}
+.hubShell .hub{--ink:var(--al-ink);--muted:var(--al-secondary);--accent:var(--al-petrol);--line:var(--al-rule);--glow:var(--al-petrol);background:var(--al-paper);color:var(--al-ink)}
+.hub .crumb,.hub .hubHeading p,.hubFooter{color:var(--al-secondary)}
+.hub .crumb strong,.hub .hubLink,.hub .link,.hub .refreshBtn{color:var(--al-petrol)}
+.hub .primary{background:var(--al-petrol);color:var(--al-white)}
+.hub .primary:hover:enabled{background:var(--al-petrol-hover)}
+.hub .continueCase{background:#243d41;color:var(--al-white)}
+.hub .continueCase small,.hub .continueCase p{color:#d1e0dd}
+.hub .plateLink{background:radial-gradient(ellipse at 50% 65%,#536768,transparent 69%)}
+.hub .hubMetrics,.hub .hubMetrics button{border-color:var(--al-rule)}
+.hub .hubMetrics button span,.hubTable td small{color:var(--al-secondary)}
+.hub .hubMetrics b{color:var(--al-ink)}
+.hub .hubMetrics button:hover{background:var(--al-petrol-soft)}
+.hub .hubSection,.hub .atlasGrid article{background:var(--al-white);border-color:var(--al-rule)}
+.hubTable th,.hubTable td,.hubReportItem,.hubReportDetail .review{border-color:var(--al-rule)}
+.hubSection .hubTable thead th{background:var(--al-surface);color:var(--al-secondary)}
+.hubTable td{color:var(--al-ink)}
+.hubSection .hubTable tbody tr:hover,.hubTable tbody tr:focus-within{background:#edf3f1}
+.hub .field,.hub select{background:var(--al-white);border-color:var(--al-rule);color:var(--al-secondary)}
+.hub .field input{color:var(--al-ink)}
+.hub .field:focus-within{border-color:var(--al-petrol)}
+.hubState.ready i{background:#6c7b82}.hubState.queued i{background:var(--al-amber)}.hubState.running i{background:var(--al-petrol)}.hubState.done i{background:var(--al-success)}.hubState.failed i{background:var(--al-error)}
+.hubTaskSummary{background:var(--al-task);color:var(--al-task-ink)}
+.queueChart button{background:var(--al-surface);color:var(--al-secondary)}
+.queueChart button[aria-pressed=true],.queueChart button:hover{background:var(--al-task-active);box-shadow:inset 0 0 0 1px var(--al-petrol)}
+.queueChart .ready{background:#6c7b82}.queueChart .queued{background:var(--al-amber)}.queueChart .running{background:var(--al-petrol)}.queueChart .done{background:var(--al-success)}.queueChart .failed{background:var(--al-error)}
+.hub progress{accent-color:var(--al-petrol);background:var(--al-petrol-soft)}
+.hub progress::-webkit-progress-bar{background:var(--al-petrol-soft)}
+.hub progress::-webkit-progress-value{background:var(--al-petrol)}
+.hub progress::-moz-progress-bar{background:var(--al-petrol)}
+.modulePlate{--plate-paper:var(--al-archive);--plate-ink:var(--al-archive-ink);--plate-edge:var(--al-archive-edge);--plate-active:var(--al-archive-active);background:var(--plate-paper);border-color:var(--plate-edge);color:var(--plate-ink)}
+.taskPlate{--plate-paper:var(--al-task);--plate-ink:var(--al-task-ink);--plate-edge:var(--al-task-edge);--plate-active:var(--al-task-active)}
+.reportPlate{--plate-paper:var(--al-review);--plate-ink:var(--al-review-ink);--plate-edge:var(--al-review-edge);--plate-active:var(--al-review-active)}
+.modulePlate h2,.modulePlate p,.modulePlate .plateStats>* ,.modulePlate .plateStats span{color:var(--plate-ink)}
+.modulePlate .plateStats>button,.modulePlate .plateStats>div{border-color:var(--plate-edge)}
+.modulePlate .plateStats>button:hover,.modulePlate .plateStats>button[aria-pressed=true]{background:var(--plate-active)}
+.modulePlate>img{right:0;top:-19%;height:138%;width:38%;opacity:.55}
+.modulePlate:hover>img{opacity:.65}
+.workflowStrip img{opacity:.98}
+.adminStudioArt img{opacity:.58}
+.workflowStrip{background:var(--al-white);border-color:var(--al-rule)}
+.workflowStrip>button{color:var(--al-archive-ink);background:#f1f5f5}
+.workflowStrip>button:nth-child(2){color:var(--al-task-ink);background:#f0f5f0}
+.workflowStrip>button:nth-child(3){color:var(--al-review-ink);background:#f8f0e9}
+.workflowStrip>button small{color:inherit}
+.workflowStrip>button+button{border-color:var(--al-rule)}
+.workflowStrip>button:hover{background:var(--al-archive-active)}
+.workflowStrip>button:nth-child(2):hover{background:var(--al-task-active)}
+.workflowStrip>button:nth-child(3):hover{background:var(--al-review-active)}
+.hubReportItem[aria-pressed=true]{background:var(--al-review);box-shadow:inset 3px 0 var(--al-copper)}
+.hubReportDetail .review{background:var(--al-white);color:var(--al-ink)}
+.hubReportDetail .review textarea,.hubReportDetail .report,.hubReportDetail .result{background:var(--al-surface);border-color:var(--al-rule);color:var(--al-ink)}
+.hubReportDetail .hint{background:var(--al-review);color:var(--al-review-ink)}
+.hubReportDetail .review small{color:var(--al-secondary)}
+.hub .exhibition{background:#263e42}.hub .plinth{background:radial-gradient(ellipse,#5e7370,transparent 70%)}
+.hub .chapters .lit small{color:#e5b597}
+.hub .atlasGrid article img{background:var(--al-surface)}
+/* Bright reader: silver-white instrument surfaces, neutral CT stage. */
+.clinical:has(.readerShell),.readerShell{background:#f4f3ee;color:var(--al-ink);--muted:var(--al-secondary);--line:var(--al-rule);--accent:var(--al-petrol);--glow:var(--al-petrol);--warm:var(--al-copper);--ink:var(--al-ink)}
+.clinical:has(.readerShell) header{background:var(--al-white);color:var(--al-ink);border-color:var(--al-rule)}
+.clinical:has(.readerShell) header strong,.clinical:has(.readerShell) header .lab,.clinical:has(.readerShell) header .keyHelp,.clinical:has(.readerShell) header button,.clinical:has(.readerShell) header .brand svg{color:var(--al-petrol);border-color:var(--al-rule)}
+.clinical:has(.readerShell) .identity>span{background:var(--al-petrol-soft);color:var(--al-petrol);border-color:var(--al-petrol-line)}
+.readerShell .readerNav,.readerShell .caseNav{background:#eeefeb;border-color:var(--al-rule)}
+.readerShell .readerNav button{color:var(--al-secondary)}
+.readerShell .readerNav button[aria-current=page],.readerShell .readerNav button:hover{background:var(--al-petrol-soft);color:var(--al-petrol)}
+.readerShell .navTitle,.readerShell .studyHead,.readerShell .case,.readerShell .bottomTools,.readerShell .reviewStatus,.readerShell .meta{border-color:var(--al-rule)}
+.readerShell .case{color:var(--al-ink)}.readerShell .case:hover{background:#e4eeec}
+.readerShell .case[aria-pressed=true]{background:var(--al-petrol-soft);color:var(--al-petrol);box-shadow:inset 3px 0 var(--al-petrol)}
+.readerShell .caseInfo small,.readerShell .case[aria-pressed=true] small,.readerShell .studyName small,.readerShell .studyName .readerCrumb{color:var(--al-secondary)}
+.readerShell .studyName h2,.readerShell .evidenceHeading span{color:var(--al-ink)}
+.readerShell .studyHead em{background:var(--al-review);color:var(--al-review-ink)}
+.readerShell .field,.readerShell .caseNav .field{background:var(--al-white);border-color:var(--al-rule)}
+.readerShell .field input{color:var(--al-ink)}
+.readerShell .iconBtn,.readerShell .navTitle h3 svg,.readerShell .review h3 svg,.readerShell .field svg{color:var(--al-petrol)}
+.readerShell .count,.readerShell .iconBtn.add,.readerShell .studioTile{background:var(--al-petrol-soft);color:var(--al-petrol);border-color:var(--al-petrol-line)}
+.readerShell .studioTile small{color:var(--al-secondary)}
+.readerShell .caseNav .switcher,.readerShell .modeBar .switcher,.readerShell .evidencePanel>.switcher{background:var(--al-surface);border-color:var(--al-rule)}
+.readerShell .switcher button{color:var(--al-secondary)}
+.readerShell .switcher i:before,.readerShell .caseNav .switcher i:before{background:var(--al-petrol-soft)}
+.readerShell .switcher button[aria-pressed=true],.readerShell .caseNav .switcher button[aria-pressed=true]{color:var(--al-petrol)}
+.readerShell .primary,.readerShell .studyHead .primary{background:var(--al-petrol);border-color:var(--al-petrol);color:var(--al-white)}
+.readerShell .primary:enabled:hover,.readerShell .studyHead .primary:enabled:hover{background:var(--al-petrol-hover)}
+.readerShell .outlineButton{background:var(--al-white);color:var(--al-petrol);border-color:var(--al-petrol-line)}
+.readerShell .outlineButton:enabled:hover{background:var(--al-petrol-soft);color:var(--al-petrol-hover)}
+.readerShell .panel,.readerShell .viewer,.readerShell .modeBar{background:var(--al-white);color:var(--al-ink);border-color:var(--al-rule)}
+.readerShell .viewportHead,.readerShell .evidenceHeading,.readerShell .sequenceFacts,.readerShell .windowBar,.readerShell .slider,.readerShell .tools,.readerShell .sliceNavigator{background:#eef2f0;color:var(--al-ink);border-color:var(--al-rule)}
+.readerShell .stage{outline-color:#e7ebe7;border-color:#acbab9}
+.readerShell .viewportTitle small,.readerShell .viewportIndex,.readerShell .evidenceHeading small,.readerShell .evidenceSubheading small,.readerShell .sequenceFacts strong span,.readerShell .sliceLabel,.readerShell .sliceCounter{color:var(--al-secondary)}
+.readerShell .viewportIndicator,.readerShell progress::-webkit-progress-value{background:var(--al-petrol)}
+.readerShell progress::-webkit-progress-bar{background:var(--al-petrol-soft)}
+.readerShell .windowBar button,.readerShell .bottomTools button:hover,.readerShell .bottomTools button[aria-pressed=true]{background:var(--al-petrol-soft);color:var(--al-petrol)}
+.readerShell input[type=range]{accent-color:var(--al-petrol)}
+.readerShell .ruler .sliceTrack{background:repeating-linear-gradient(90deg,#a6b6b4 0 1px,transparent 1px 10px) 0 2px/100% 5px no-repeat}
+.readerShell .ruler .sliceTrack:before{background:var(--al-petrol-soft)}
+.readerShell .ruler .sliceTrack i{background:var(--al-petrol)}
+.readerShell .ruler input::-webkit-slider-thumb{border-color:var(--al-petrol);background:var(--al-white)}
+.readerShell .sliceCounter .sliceCurrent,.readerShell .statusLine b,.readerShell .sequenceFacts strong,.readerShell .slider b{color:var(--al-petrol)}
+.readerShell .evidenceSubheading{color:var(--al-ink)}
+.readerShell .sequenceFacts>div+div{border-color:var(--al-rule)}
+.readerShell .result{background:#f3f4f0;border-color:var(--al-rule);color:var(--al-ink)}
+.readerShell .result:hover,.readerShell .result[aria-pressed=true]{background:var(--al-petrol-soft);border-color:var(--al-petrol-line);color:var(--al-petrol)}
+.readerShell .number{background:var(--al-review);color:var(--al-review-ink)}
+.readerShell .finding[aria-pressed=true]{border-left-color:var(--al-copper)}
+.readerShell .review textarea{background:var(--al-white);border-color:var(--al-rule);color:var(--al-ink)}
+.readerShell .review textarea::placeholder{color:var(--al-secondary)}
+.readerShell .placeholder,.readerShell .empty{color:var(--al-secondary)}
+.readerShell .companion{background:var(--al-white);color:var(--al-ink);border-color:var(--al-rule)}
+.readerShell .companionLauncher:hover,.readerShell .companionMessage{background:var(--al-petrol-soft)}
+.readerShell .companionLabel small,.readerShell .companionNotice{color:var(--al-secondary)}
+.readerShell .companionMessage.user,.readerShell .companionForm button{background:var(--al-petrol);color:var(--al-white)}
+.readerShell .companionChat,.readerShell .companionForm input,.readerShell .companionSuggestions button{border-color:var(--al-rule)}
+.readerShell .companionForm input{background:var(--al-white);color:var(--al-ink)}
+.readerShell .scoutInspectLink{color:var(--al-petrol)}
+/* Operational console uses cool graphite, never another crowded green field. */
+.management{background:var(--al-night);--line:var(--al-night-line);--muted:var(--al-night-muted);--accent:#a7d4c9;--glow:#a7d4c9;color:var(--al-night-ink)}
+.admin.admin{background:var(--al-night)}
+.operations .crumb{color:var(--al-night-muted)}.operations .crumb strong{color:var(--al-night-ink)}
+.management .overview{background:#2a4145;color:var(--al-night-ink)}
+.management .overview .metrics dt,.management .overview .row small{color:#c6d8d5}
+.management .overview .metrics svg{color:#aecfc4}
+.management .overview .metrics>div:nth-child(3) svg{color:#e4a68a}
+.management .surface{background:var(--al-night-surface);border-color:var(--al-night-line)}
+.management .admin th{background:#324449;color:#d4e1df}
+.management .admin td{color:var(--al-night-ink);border-color:var(--al-night-line)}
+.management .admin tbody tr:hover{background:#34494b}
+.management .adminPanel .field,.management .adminTools select{background:#1e2c30;border-color:#52676a;color:var(--al-night-ink)}
+.management .adminPanel .field input{color:var(--al-night-ink)}
+.management .adminPanel .primary{background:#b6d6ce;border-color:#b6d6ce;color:#20403f}
+.management .modelRow{border-color:#52676a;color:var(--al-night-ink)}
+.management .modelRow[aria-pressed=true]{background:#365b58;border-color:#9cc9be;color:#e0f4ed}
+.management .modelIcon,.management .feed .eventIcon{background:#344e51;color:#b6d6ce}
+.management .feed time,.management .adminLedger small,.management .monitor p{color:var(--al-night-muted)}
+.management .monitorGrid>div,.management .tableFoot button,.management .stateAction{border-color:#52676a}
+@media(max-width:620px){.modulePlate>img,.modulePlate:hover>img{right:-9%;top:-15%;width:51%;height:130%;opacity:.23}}
+@media print{.hubReportDetail .review{background:white;color:black}}

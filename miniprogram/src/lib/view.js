@@ -18,16 +18,25 @@ function summary(row) {
   return {
     id: row.id, name: row.name, demo: row.demo, offline: !!row.offline, date: row.offline ? '内置合成体模' : dateText(row.created_at),
     status: row.status, statusName: statusNames[row.status] || '状态未知',
-    busy: busy(row), stage: row.stage, progress: clamp(Math.round(row.progress), 100),
+    busy: busy(row), stage: row.stage, progress: clamp(Math.round(Number(row.progress) || 0), 100),
     evaluated,
     evaluation: evaluated ? '已评估' : '未评估',
-    reportCount: (row.reports || []).length
+    reportCount: (row.reports || []).length,
+    candidateCount: meta && Array.isArray(meta.exploratory) ? (meta.pipeline && Number.isInteger(meta.pipeline.exploratory_total) ? meta.pipeline.exploratory_total : meta.exploratory.length) : null,
+    candidateListed: meta && Array.isArray(meta.exploratory) ? meta.exploratory.length : 0,
+    candidateTruncated: !!(meta && meta.pipeline && meta.pipeline.exploratory_truncated),
+    pipeline: meta && meta.pipeline ? {
+      source: ({dicom:'DICOM 序列',nifti:'NIfTI 体数据',synthetic:'合成体模'})[meta.pipeline.source] || '影像资料',
+      segmentation: ({heuristic:'基础分割 · 未验证',synthetic:'预设示例'})[meta.pipeline.segmentation] || '状态未记录',
+      detection: ({exploratory:'启发式候选 · 未验证',yolo:'模型输出 · 待独立验证',synthetic:'预设示例'})[meta.pipeline.detection] || '状态未记录',
+      classification: ({density:'密度信号分组 · 非斑块分类',yolo:'模型类别 · 待独立验证',synthetic:'预设示例'})[meta.pipeline.classification] || '状态未记录'
+    } : null
   }
 }
 
 function filter(rows, keyword, status) {
   const query = keyword.trim().toLowerCase()
-  return rows.filter(row => (!status || row.status === status) &&
+  return rows.filter(row => (!status || (status === 'pending' ? row.busy : status === 'reports' ? row.reportCount > 0 : row.status === status)) &&
     (!query || [row.name, row.id].some(value => value.toLowerCase().includes(query))))
 }
 
@@ -50,11 +59,20 @@ function layers(meta) {
         (clamp(box.y + box.h, 1) - y) * 100 + '%'
     }
   })
+  const exploratory = (Array.isArray(meta.exploratory) ? meta.exploratory : []).filter(box =>
+    Number.isInteger(box.slice) && box.slice >= 0 && box.slice < meta.depth &&
+    [box.x, box.y, box.w, box.h, box.hu].every(Number.isFinite) &&
+    box.w > 0 && box.h > 0 && box.x < 1 && box.y < 1 && box.x + box.w > 0 && box.y + box.h > 0
+  ).map((box,i) => {
+    const x=clamp(box.x,1), y=clamp(box.y,1)
+    return {key:'c'+i, slice:box.slice,label:box.label,hu:Math.round(box.hu),
+      style:'left:'+x*100+'%;top:'+y*100+'%;width:'+(clamp(box.x+box.w,1)-x)*100+'%;height:'+(clamp(box.y+box.h,1)-y)*100+'%'}
+  })
   return {
     depth: meta.depth, center: clamp(center, meta.depth - 1),
     size: meta.width + ' × ' + meta.height, ratio: 100 * meta.height / meta.width,
-    spacing: meta.spacing.map(n => Number(n.toFixed(3))).join(' × '),
-    boxes, marked: Array.from(new Set(boxes.map(box => box.slice))).sort((a, b) => a - b)
+    spacing: Array.isArray(meta.spacing) ? meta.spacing.map(n => Number(n.toFixed(3))).join(' × ') : '未记录',
+    exploratory, candidateMarked: Array.from(new Set(exploratory.map(box => box.slice))).sort((a,b)=>a-b), boxes, marked: Array.from(new Set(boxes.map(box => box.slice))).sort((a, b) => a - b)
   }
 }
 

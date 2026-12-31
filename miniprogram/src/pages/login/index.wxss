@@ -14,3 +14,33 @@ input, .field { height: 96rpx; padding: 0 22rpx; background: #fafaf7; border: 2r
 .primary, .primary[disabled] { margin-top: 48rpx; line-height: 98rpx; background: #245641; color: white; font-size: 31rpx; letter-spacing: 2rpx; }
 .offline { margin: 26rpx 32rpx 0; padding: 22rpx 26rpx; color: #1c4838; background: #e1ebdf; border-radius: 12rpx; }
 .offline .fine { color: #365849; font-weight: 400; }
+
+
+.login{background:#f6f3ed}
+.hero{background:radial-gradient(ellipse at 78% 50%,#516868,#15262a 78%)}
+label{color:#526261}
+input,.field{background:#fffdf9;border-color:#d8dcd8;color:#242f30}
+.primary,.primary[disabled]{background:#235b56;color:#fffdf9}
+.offline{background:#e5eee8;color:#385c49}.offline .fine{color:#385c49}
+
+/* Calm, editorial login: specimen stays decorative, strong mobile CTA. */
+.login .hero{min-height:410rpx;background:#263e42;border-bottom:1rpx solid #587671;padding:35rpx 42rpx 52rpx}
+.login .brand{position:relative;font-weight:650}.login .logo{width:73rpx;height:73rpx}
+.login .art{width:390rpx;height:390rpx;right:-29rpx;top:29rpx;opacity:.93}
+.login .intro{margin-top:100rpx;width:72%;z-index:1}.login .eyebrow{font-size:19rpx;letter-spacing:4rpx;color:#b4cdc4}
+.login .intro .h1{font-size:52rpx;line-height:1.2;font-weight:650}
+.login .offline{margin:24rpx 30rpx 0;background:#e5eee8;border:1rpx solid #c9dbd1;border-radius:13rpx;padding:23rpx 24rpx}
+.login .form{margin:18rpx 30rpx 0;padding:28rpx 28rpx 32rpx;border:1rpx solid #cfd8d3;border-radius:18rpx}
+.login .form .h2{font-family:"Songti SC","STSong",serif;font-size:36rpx;color:#242f30}
+.login .form label{margin-top:24rpx;color:#526261}.login .form input,.login .field{height:92rpx;border-radius:12rpx;border-color:#cbd7d1;background:#fbfaf6}
+.login .field input{height:84rpx;border:0;background:none}.login .primary{border-radius:12rpx;margin-top:34rpx;line-height:94rpx;letter-spacing:1rpx;background:#235b56;color:#fffdf9}
+.accessNote{margin:28rpx 30rpx 0;padding:20rpx 24rpx;border-top:1rpx solid #d8dcd8;display:flex;flex-direction:column;gap:7rpx}
+.noteTitle{color:#235b56;font-weight:650;font-size:25rpx}.accessNote .fine{line-height:1.7}
+
+.login .form>input,.login .primary{display:block;width:100%}
+.login .primary{text-align:center}
+.login .offline{width:calc(100% - 60rpx);display:flex;align-items:center;justify-content:space-between;gap:10rpx}
+.login .offline .fine{font-size:22rpx;white-space:nowrap}
+.login .art{transform-origin:66% 50%;animation:specimenPulse 1s ease-in-out infinite}
+@keyframes specimenPulse{0%,36%,100%{transform:scale(1)}12%{transform:scale(1.045)}22%{transform:scale(1.014)}29%{transform:scale(1.035)}}
+@media(prefers-reduced-motion:reduce){.login .art{animation:none}}

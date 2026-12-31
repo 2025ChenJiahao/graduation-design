@@ -1,0 +1,16 @@
+.assistantHero{position:relative;overflow:hidden;border:1rpx solid #c8d7db;background:#e8eff1;border-radius:20rpx;padding:34rpx 28rpx;min-height:238rpx;display:flex;align-items:center}
+.assistantCopy{max-width:70%;position:relative;z-index:1}.assistantCopy .h1{font-size:42rpx;margin:16rpx 0 8rpx;color:#293f40}
+.assistantHero image{position:absolute;right:0;top:14rpx;width:220rpx;height:220rpx}
+.eyebrow{font-size:19rpx;color:#496a6d;letter-spacing:3rpx;font-weight:600}
+.sectionHead{margin:34rpx 0 14rpx}.skills{display:grid;grid-template-columns:1fr 1fr;gap:12rpx}
+.skill{padding:18rpx;background:#fffdf9;border:1rpx solid #cfd9d4;border-radius:14rpx;min-width:0}
+.skillOn{border-color:#235b56;background:#e6eeea}
+.skillTitle,.skillAsk{text-align:left;width:100%;line-height:1.5;padding:4rpx 0;white-space:normal}
+.skillTitle{font-size:27rpx;color:#235b56}.skillAsk{font-size:23rpx;font-weight:400;color:#4c6565;margin-top:12rpx}
+.skillAsk text{color:#235b56}.welcome{color:#526261;line-height:1.65}
+.message{margin:18rpx 0;display:flex;flex-direction:column;gap:9rpx;border:1rpx solid #d8dcd8;background:#fffdf9;border-radius:16rpx;padding:22rpx}
+.mine{margin-left:72rpx;background:#e1ece6;border-color:#bfd1c6}.theirs{margin-right:20rpx}
+.messageRole{font-size:24rpx;color:#235b56;font-weight:650}.messageText{font-size:28rpx;white-space:pre-wrap;word-break:break-all}
+.compose{margin-top:22rpx;padding:22rpx}.compose textarea{width:100%;min-height:108rpx;font-size:28rpx;line-height:1.6;margin-bottom:18rpx}
+.send{background:#235b56;color:#fffdf9;border-radius:10rpx;min-width:128rpx;padding:16rpx 20rpx;min-height:76rpx}
+.send[disabled]{background:#e4e8e5;color:#899795}

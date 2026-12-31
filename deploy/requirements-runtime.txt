@@ -1,0 +1,13 @@
+# Deployment lock is the runtime subset of ../requirements.txt.
+# Only optional CPU inference adds torch/torchvision/ultralytics.
+fastapi==0.170.4
+uvicorn==0.58.0
+sqlalchemy==2.1.10
+psycopg[binary]==3.3.11
+python-multipart==0.0.37
+numpy==2.6.0
+scipy==1.18.1
+scikit-image==0.26.0
+pydicom==3.0.2
+pillow==13.0.0
+nibabel==5.5.0

@@ -3,6 +3,8 @@ import { Pause, Play, RotateCcw, Scan } from 'lucide-react'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
+const loginPixelRatio=(element:HTMLElement)=>element.closest('.login')?1.35:1.6
+
 const vertexShader = `
   varying vec3 normalView;
   varying vec3 locationView;
@@ -10,10 +12,10 @@ const vertexShader = `
   uniform float beat;
   void main() {
     source=position;
-    float weight=1.-smoothstep(.0,1.34,position.y);
+    float weight=.16+.84*(1.-smoothstep(.0,1.34,position.y));
     vec3 deformed=position;
-    deformed.xz*=1.+weight*beat*.030;
-    deformed.y+=beat*.034*weight;
+    deformed.xz*=1.-weight*beat*.070;
+    deformed.y+=beat*.055*weight;
     vec4 view=modelViewMatrix*vec4(deformed,1.);
     normalView=normalize(normalMatrix*normal);
     locationView=view.xyz;
@@ -96,7 +98,7 @@ export default function Heart({studio=false,mini=false,detail=false}:{detail?:bo
     try {
       renderer = new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'})
     } catch { return }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.6))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio,loginPixelRatio(element)))
     element.appendChild(renderer.domElement)
     const camera = new THREE.PerspectiveCamera(31,1,.1,30)
     const scene = new THREE.Scene()
@@ -122,25 +124,29 @@ export default function Heart({studio=false,mini=false,detail=false}:{detail?:bo
     })
     let frame=0
     let previous=0
+    let focusSmooth=0
     let until=0
     const animate = (now:number)=>{
       frame=requestAnimationFrame(animate)
-      if(now-previous<30||document.hidden) return
-      const delta=Math.min(.06,(now-previous)/1000)
+      if(document.hidden) return
+      const delta=previous?Math.min(.064,(now-previous)/1000):1/60
       previous=now
       if(!motion.paused) time.value+=delta
-      const phase = time.value%1.8
-      beat.value=Math.exp(-(((phase-.46)*11)**2))+.47*Math.exp(-(((phase-.7)*13)**2))
+      const period=login?.92:1.6
+      const phase=(time.value+.12)%period
+      beat.value=motion.paused?0:Math.exp(-(((phase-period*.25)*(login?16:12))**2))+.38*Math.exp(-(((phase-period*.43)*(login?18:13))**2))
       const ease=motion.paused?1:1-Math.exp(-delta*8)
-      const focus=login&&!motion.paused&&innerWidth>880&&login.scrollHeight>login.clientHeight?
+      const focusGoal=login&&!motion.paused&&innerWidth>880&&login.scrollHeight>login.clientHeight?
         login.scrollTop/(login.scrollHeight-login.clientHeight):close.current?1:0
-      const yaw=motion.rotation+.47*focus+.13*Math.sin(time.value*.43)
+      focusSmooth+=(focusGoal-focusSmooth)*(motion.paused?1:1-Math.exp(-delta*11))
+      const focus=focusSmooth*focusSmooth*(3-2*focusSmooth)
+      const yaw=motion.rotation+.53*focus+.10*Math.sin(time.value*(login?.71:.43))*(1-.55*focus)
       target.rotation.y+=(yaw-target.rotation.y)*ease
       target.rotation.x+=(motion.pitch-target.rotation.x)*ease
       target.rotation.z=.07+.022*Math.sin(time.value*.82)
       reveal.value+=(motion.shell/100-reveal.value)*ease
-      target.scale.setScalar(target.scale.x+(motion.scale/100*(1+.38*focus)-target.scale.x)*ease)
-      target.position.y+=(-.17+.12*focus-target.position.y)*ease
+      target.scale.setScalar(target.scale.x+(motion.scale/100*(1+.40*focus)*(1-(login?.012:0)*beat.value)-target.scale.x)*ease)
+      target.position.y+=(-.17+.16*focus-target.position.y)*ease
       renderer.render(scene,camera)
       if(motion.paused || (mini && now>until)) cancelAnimationFrame(frame)
     }

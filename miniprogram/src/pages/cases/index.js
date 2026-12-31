@@ -6,27 +6,27 @@ Page({
   ...reader,
   data: {
     loading: true, error: '', loaded: false, username: '',
-    keyword: '', status: '', rows: [], total: 0, pending: 0,
+    keyword: '', status: '', rows: [], total: 0, pending: 0, reportReady: 0, offline: false,
     filters: [{ key: '', label: '全部' }].concat(
-      ['running', 'queued', 'ready', 'done', 'failed'].map(key => ({ key, label: statusNames[key] }))
+      [{key:'pending',label:'处理中'}, {key:'ready',label:'待分析'}, {key:'done',label:'已完成'}, {key:'failed',label:'失败'}, {key:'reports',label:'有报告'}]
     )
   },
   onLoad() {
     this.all = []
     const user = api.user()
-    if (user) this.setData({ username: user.username })
+    if (user) this.setData({ username: user.username, offline: user.role === 'demo' })
   },
   read: api.cases,
   present(rows) {
     this.all = rows.map(summary)
     const pending = rows.filter(busy).length
-    this.setData({ loaded: true, total: rows.length, pending })
+    this.setData({ loaded: true, total: rows.length, pending, reportReady: this.all.filter(row=>row.reportCount>0).length })
     this.search()
     return pending > 0
   },
   clearContent() {
     this.all = []
-    this.setData({ loaded: false, rows: [], total: 0, pending: 0 })
+    this.setData({ loaded: false, rows: [], total: 0, pending: 0, reportReady: 0 })
   },
   search(keyword = this.data.keyword, status = this.data.status) {
     this.setData({ keyword, status, rows: filter(this.all, keyword, status) })
@@ -39,6 +39,7 @@ Page({
   },
   clearQuery() { this.search('') },
   resetFilters() { this.search('', '') },
+  assistant() { wx.navigateTo({ url: '/pages/assistant/index' }) },
   openCase(event) {
     api.select(event.currentTarget.dataset.id)
     wx.navigateTo({ url: '/pages/detail/index' })

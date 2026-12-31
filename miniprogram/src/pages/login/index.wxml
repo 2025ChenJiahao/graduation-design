@@ -1,14 +1,14 @@
 <view class="page login">
   <view class="hero">
     <image class="art" src="/assets/specimen.webp" webp="{{true}}" mode="aspectFit" aria-hidden="true"/>
-    <view class="brand"><image class="logo" src="/assets/mark.svg"/>脉图<text class="latin">ArteryLab</text></view>
-    <view class="intro"><view class="eyebrow">CTA　/　RESEARCH</view>
+    <view class="brand"><image class="logo" src="/assets/mark.png"/>脉图<text class="latin">ArteryLab</text></view>
+    <view class="intro"><view class="eyebrow">CTA　/　MOBILE STUDY</view>
+      <view class="h1">随身阅览</view>
       <view class="h1">冠脉影像</view>
-      <view class="h1">科研阅览台</view>
     </view>
   </view>
   <button class="offline spread" bindtap="offline" disabled="{{busy}}">
-    <text>离线教学</text><text class="fine">合成切片与报告 · 无需登录　→</text>
+    <text>离线教学</text><text class="fine">合成体模 · 无需登录　→</text>
   </button>
   <view class="panel form">
     <view class="spread"><text class="h2">医生登录</text><text class="fine">仅限授权人员</text></view>
@@ -20,7 +20,8 @@
       <button bindtap="toggle" disabled="{{busy}}">{{visible ? '隐藏' : '显示'}}</button>
     </view>
     <view wx:if="{{error}}" class="notice wrap">{{error}}</view>
-    <button class="primary" bindtap="submit" loading="{{busy}}" disabled="{{busy}}">{{busy ? '正在登录' : '登录工作台'}}</button>
+    <button class="primary" bindtap="submit" loading="{{busy}}" disabled="{{busy}}">{{busy ? '正在登录' : '登录移动阅览台'}}</button>
   </view>
+  <view class="accessNote"><text class="noteTitle">移动查阅，工作站处理</text><text class="fine">在桌面工作站导入序列、分析、建模与复核；在此跟踪处理进度、查看切片和报告。</text></view>
   <view class="footer">仅供科研使用 · 请勿录屏或转发病例信息</view>
 </view>

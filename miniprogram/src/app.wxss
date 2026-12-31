@@ -61,3 +61,18 @@ button[disabled] { background: transparent; color: #97a8af; }
 button, .card { transition: background-color .18s ease, opacity .16s ease; }
 .done { background: #e1efe3; color: #27563e; }
 .running { background: #dfedeb; color: #185445; }
+
+
+/* Mineral editorial color system. Status colors retain text labels. */
+page{background:#f6f3ed;color:#242f30}
+button,.brand,.accent{color:#235b56}
+.panel{background:#fffdf9;border-color:#d8dcd8}
+.muted,.fine,.footer{color:#526261}
+.ready{color:#52636b;background:#e8eff1}
+.queued{color:#926121;background:#f8eedc}
+.running{color:#235b56;background:#dcece8}
+.done{color:#356846;background:#e5eee8}
+.failed{color:#a43c37;background:#fae8e5}
+.demo{color:#744c3e;background:#f3e8df}
+.notice{color:#a43c37;background:#fae8e5}
+.track{background:#dcece8}.bar{background:#235b56}

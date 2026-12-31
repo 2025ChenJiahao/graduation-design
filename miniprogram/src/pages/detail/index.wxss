@@ -36,3 +36,79 @@
 .picker { background: #e7f5f2; padding: 24rpx 20rpx; margin-top: 22rpx; border-radius: 15rpx; font-size: 25rpx; color: #245641; }
 .picker .arrow { transform: rotate(135deg); }
 .content { margin-top: 30rpx; font-size: 30rpx; line-height: 1.9; white-space: pre-wrap; }
+
+/* Mobile precision desk: contextual controls sit next to the image. */
+.detail .identity{padding:22rpx 0 20rpx;border-bottom:1rpx solid #d8ddd2}
+.detail .identity .h2{font-family:"Songti SC","STSong",serif;font-size:37rpx;color:#23382c}
+.detail .panel{border-radius:10rpx}
+.detail .tabs{background:none;border-bottom:2rpx solid #d3dad0;padding:0;border-radius:0;margin:24rpx 0 18rpx}
+.detail .tabs button{border-radius:0;border-bottom:5rpx solid transparent;line-height:84rpx;color:#5a685d}
+.detail .tabs .selected{border-bottom-color:#345940;background:none;box-shadow:none;color:#254b35}
+.detail .viewer{background:#303830;border:1rpx solid #3e493c;border-radius:8rpx}
+.viewer-head{padding:18rpx 24rpx;background:#384236}
+.viewer-title{font-size:29rpx;font-weight:650;color:#f0f2e9}
+.viewer-sub{font-size:19rpx;letter-spacing:1.5rpx;margin-left:14rpx;color:#b6c4af}
+.viewer-head .mono{color:#d6dfcc;font-size:25rpx}
+.frame{background:#050505}
+.controls{border-top:1rpx solid #535f50;padding:0 12rpx;background:#303830}
+.controls button{min-height:88rpx;color:#f3f5ec}
+.controls slider{margin-inline:18rpx}
+.stamp{border-radius:4rpx;background:rgba(19,23,18,.88)}
+.tool-heading{font-size:24rpx;color:#50624f;font-weight:600;margin-top:26rpx}
+.markers{margin:12rpx 0 22rpx}
+.markers button{border:1rpx solid #d1dacf;border-radius:7rpx;background:#e8ede4;color:#314d36;min-height:76rpx}
+.markers .here{color:#fff;background:#345940;border-color:#345940}
+.findings .h2{font-family:"Songti SC","STSong",serif}
+.annotation{border-top:1rpx solid #dfe4da;padding:20rpx 0;margin-top:12rpx}
+.parameters{border-color:#d7ded2}
+.parameters-title{font-weight:600;color:#284635;font-size:26rpx;margin-bottom:8rpx}
+.picker{border-radius:7rpx;background:#e8eee4}
+@media(prefers-reduced-motion: reduce){button,.bar{transition:none}}
+
+/* Daylight controls surrounding the contrast-preserving image surface. */
+.detail .viewer{background:#f9faf4;border-color:#cbd7c8;color:#284735}
+.detail .viewer-head{background:#edf2e8;border-bottom:1rpx solid #d5dfd1}
+.detail .viewer-title{color:#31533b}
+.detail .viewer-sub,.detail .viewer-head .mono{color:#556f55}
+.detail .controls{background:#f2f5ee;border-color:#cfdccb}
+.detail .controls button{color:#355b40}
+.detail .controls button[disabled]{color:#8a9b88}
+
+.emptyModel{display:block;width:340rpx;height:200rpx;margin:0 auto 14rpx;opacity:.69}.reportPlateMini{position:relative;overflow:hidden;min-height:126rpx;margin:20rpx 0;padding:18rpx 20rpx;box-sizing:border-box;background:#f1eee4;border:1rpx solid #d9d3bd;border-radius:10rpx;display:flex;align-items:center}.reportPlateMini image{position:absolute;right:-10rpx;top:-25rpx;width:250rpx;height:180rpx;opacity:.24}.reportPlateMini>view{position:relative;max-width:80%;display:flex;flex-direction:column;gap:8rpx;color:#31503b;font-size:32rpx;font-weight:600}.reportPlateMini .fine{font-size:23rpx;font-weight:400;color:#52694e}
+
+
+.detail .identity{background:#f6f3ed;border-color:#d8dcd8}
+.detail .identity .h2{color:#242f30}.evaluation{color:#235b56}
+.detail .tabs{border-color:#d8dcd8}.detail .tabs button{color:#526261}.detail .tabs .selected{color:#235b56;border-bottom-color:#235b56}
+.detail .viewer{background:#fffdf9;border-color:#d8dcd8;color:#242f30}
+.detail .viewer-head,.detail .controls{background:#eef2f0;border-color:#d8dcd8}
+.detail .viewer-title,.detail .controls button{color:#235b56}
+.detail .viewer-sub,.detail .viewer-head .mono{color:#526261}
+.detail .controls button[disabled]{color:#899795}
+.markers button,.picker{background:#dcece8;border-color:#a8c9c2;color:#235b56}
+.markers .here{background:#235b56;color:#fffdf9;border-color:#235b56}
+.tool-heading,.parameters-title{color:#242f30}.parameters,.annotation{border-color:#d8dcd8}
+.reportPlateMini{background:#f3e8df;border-color:#dfcfc1}.reportPlateMini image{opacity:.34}.reportPlateMini>view,.reportPlateMini .fine{color:#744c3e}
+
+.opticsMini{width:74rpx;height:50rpx;margin-left:auto;margin-right:12rpx;opacity:.9;flex:none}
+
+/* Keep native CT pixels intact inside a separate clinical instrument well. */
+.detail .identity{padding:26rpx 0 18rpx}.detail .identity .h2{font-size:39rpx}
+.detail .panel{border-radius:16rpx}.detail .statusPanel{padding:24rpx 25rpx;background:#fffdf9;border:1rpx solid #cfd8d3}
+.detail .tabs{padding:5rpx;margin:24rpx 0 18rpx;background:#e5ebe7;border:1rpx solid #cdd9d2;border-radius:14rpx;gap:4rpx}.detail .tabs button{font-size:25rpx;line-height:76rpx;border:0;border-radius:10rpx;min-width:0}.detail .tabs .selected{background:#fffdf9;color:#235b56;box-shadow:0 2rpx 7rpx #a9bcb333}
+.detail .viewer{border-radius:17rpx;padding:8rpx;background:#fffdf9;border:1rpx solid #c9d6d0}
+.detail .viewer-head{background:#fffdf9;border:0;padding:16rpx 16rpx 18rpx}.detail .viewer-head .mono{font-size:24rpx;color:#235b56;font-weight:650}
+.detail .frame{overflow:hidden;border-radius:10rpx;background:#050505}
+.sliceReadout{padding:14rpx 16rpx 2rpx;background:#fffdf9;color:#526261;display:flex;justify-content:space-between;font-size:22rpx}.detail .controls{margin-top:4rpx;border:1rpx solid #dce3df;border-radius:10rpx;padding:0 8rpx;background:#eef2f0}.controls button{font-size:24rpx;min-height:78rpx;padding:22rpx 12rpx}
+.candidateBox{border:3rpx dashed #e1bf76}.candidateBox text{background:#e1bf76;color:#3d321d}
+.candidateSwitch{margin-top:16rpx;padding-top:16rpx;border-top:1rpx solid #dce3df}
+.candidateCount{color:#926121;background:#f8eedc;border:1rpx solid #ebd8af;padding:16rpx 18rpx;border-radius:10rpx;margin-top:16rpx}
+.candidateList{padding-top:18rpx;border-top:1rpx solid #e6e9e3;margin-top:14rpx;display:flex;justify-content:space-between;gap:10rpx}
+.pipeline{margin-top:18rpx;padding:24rpx}.pipeline .eyebrow,.renderCard .eyebrow{font-size:19rpx;letter-spacing:2rpx;font-weight:650;color:#527775}
+.pipelineTitle{font-size:32rpx;font-weight:650;color:#263e42;margin:8rpx 0 18rpx}
+.pipelineStep{display:flex;align-items:flex-start;gap:17rpx;border-top:1rpx solid #e3e8e4;padding:17rpx 0}.pipelineStep text:first-child{font-variant-numeric:tabular-nums;color:#8c6c50;font-size:22rpx;flex-shrink:0}.pipelineStep view{display:flex;flex-direction:column;gap:3rpx}.pipelineStep view text:first-child{font-size:27rpx;font-weight:650;color:#263e42}
+.renderCard{padding:22rpx}.renderStage{background:#263e42;border-radius:14rpx;overflow:hidden;min-height:365rpx;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#dce8e4;margin:18rpx 0;position:relative}
+.renderStage image{width:100%;height:410rpx}.renderStage .studioEmpty{width:285rpx;height:245rpx;opacity:.75}.renderInfo{line-height:1.75;color:#4a625f;font-size:25rpx;margin-top:12rpx}.renderActions{margin-top:20rpx;display:flex;justify-content:flex-end}.renderActions button{border:1rpx solid #acc4bb;border-radius:10rpx;min-height:76rpx;padding:17rpx 26rpx;color:#235b56}
+.statusPanel.pendingPanel{border-left:4rpx solid #235b56}.statusPanel .track{height:11rpx}
+
+.candidateMarkers .fine{flex-shrink:0;color:#926121;margin-right:15rpx}.candidateMarkers button{background:#f8eedc;border-color:#ebd8af;color:#926121}.candidateMarkers .candidateHere{background:#926121;color:#fffdf9;border-color:#926121}

@@ -18,8 +18,16 @@ def run(source, out):
     events = []
     meta = process(source, out, lambda p, s: events.append((p, s)))
     assert json.loads(json.dumps(meta, allow_nan=False)) == meta
-    assert set(meta) == set("width height depth spacing center boxes evaluated model".split())
+    assert set(meta) == set("width height depth spacing center boxes evaluated model pipeline exploratory".split())
     assert meta["evaluated"] is False and meta["model"] is None
+    pipeline = meta["pipeline"]
+    assert pipeline["source"] == ("synthetic" if source is None else
+                                  "dicom" if source.is_dir() else "nifti")
+    assert pipeline["foreground_voxels"] > 0 and pipeline["foreground_mm3"] > 0
+    assert pipeline["detection"] == ("synthetic" if source is None else "exploratory")
+    assert pipeline["classification"] == ("synthetic" if source is None else "density")
+    assert pipeline["exploratory_total"] >= len(meta["exploratory"])
+    assert all("confidence" not in b for b in meta["exploratory"])
     assert 0 <= meta["center"] < meta["depth"]
     assert events[-1][0] == 100
     assert all(isinstance(p, int) and 0 <= p <= 100 and s for p, s in events)
